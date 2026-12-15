@@ -4,22 +4,22 @@ import com.ridgecast.core.text.firstCharacterNotIn
 import com.ridgecast.core.text.plainText
 import com.ridgecast.core.text.spaceRun
 
-/** What the text of a latitude or longitude field holds, from [parseCoordinateText]. */
+/** What the text of the coordinates box holds, from [parseCoordinateText]. */
 sealed interface CoordinateText {
     /** Nothing typed yet. Not an error, but there is no location to use. */
     data object Empty : CoordinateText
 
-    /** One number, for the field it was typed in. */
+    /** Only one number, so there is no location yet. */
     data class SingleNumber(val value: Double) : CoordinateText
 
-    /** A latitude and longitude pair, which fills both fields. */
+    /** A latitude and longitude pair. */
     data class LatLonPair(val coordinate: Coordinate) : CoordinateText
 
     /** Text that cannot be used. [character] is the first one not allowed, for [CoordinateProblem.INVALID_CHARACTER]. */
     data class Invalid(val problem: CoordinateProblem, val character: String? = null) : CoordinateText
 }
 
-/** Why the text of a coordinate field was rejected. */
+/** Why the text of the coordinates box was rejected. */
 enum class CoordinateProblem {
     /** It has a character other than digits, a comma, a period, a minus sign or a space. */
     INVALID_CHARACTER,
@@ -42,8 +42,8 @@ private const val ALLOWED = "0123456789,.- "
 private val numberPattern = Regex("-?[0-9]+(\\.[0-9]+)?")
 
 /**
- * Reads the text of a coordinate field: a number, or a latitude and longitude pair separated by a
- * comma or by spaces.
+ * Reads the text of the coordinates box: a latitude and longitude pair separated by a comma or by
+ * spaces, or a single number while the pair is unfinished.
  *
  * It never guesses. Text it cannot read exactly is [CoordinateText.Invalid]: nothing is skipped,
  * reordered or given a sign. The result is only read, not checked: a coordinate must still pass

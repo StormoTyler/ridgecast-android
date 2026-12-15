@@ -6,8 +6,8 @@ include territorial waters, out to about 12 nautical miles.
 
 The Android and iOS apps use it offline to:
 
-- find a location's time zone, for the warning that a daily forecast tracker may end before the
-  next 6 AM forecast at the location
+- find a location's time zone, to reject a daily forecast tracker that would end before the next
+  6 AM forecast at the location
 - reject a location outside NWS coverage: a point in no US time zone is outside it
 
 The simplification (about 110 m) is accepted: a location that close to a zone border may get the zone

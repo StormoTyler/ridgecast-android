@@ -4,8 +4,6 @@ import com.ridgecast.core.request.encodeRequest
 import com.ridgecast.core.request.InvalidRequestException
 import com.ridgecast.core.request.Request
 import com.ridgecast.core.request.RequestOption
-import com.ridgecast.core.request.RequestWarning
-import com.ridgecast.core.request.requestWarnings
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.double
@@ -18,10 +16,8 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.TestFactory
 import org.junit.jupiter.api.assertThrows
-import java.time.OffsetDateTime
-import java.time.ZoneId
 
-/** Runs the request and warning fixtures in shared/fixtures, which the iOS app runs too. */
+/** Runs the request fixtures in shared/fixtures, which the iOS app runs too. */
 class SharedFixtureTest {
 
     @TestFactory
@@ -50,18 +46,6 @@ class SharedFixtureTest {
                 val field = case.json.getValue("field").jsonPrimitive.content
                 val error = assertThrows<InvalidRequestException> { encodeRequest(case.request) }
                 assertEquals(field, error.field.fieldName)
-            }
-        }
-
-    @TestFactory
-    fun `requests give their warnings`(): List<DynamicTest> =
-        cases("warnings.json").map { case ->
-            DynamicTest.dynamicTest(case.name) {
-                val now = OffsetDateTime.parse(case.json.getValue("now").jsonPrimitive.content).toInstant()
-                val zone = ZoneId.of(case.json.getValue("zone").jsonPrimitive.content)
-                val expected = case.json.getValue("warnings").jsonArray
-                    .map { RequestWarning.valueOf(it.jsonPrimitive.content.uppercase()) }.toSet()
-                assertEquals(expected, requestWarnings(case.request, now, zone))
             }
         }
 

@@ -1,0 +1,352 @@
+{
+  "description": "The request form as filled in, and whether it can be sent. Shared by the Android and iOS apps. Each case has either message, the exact message to send, with zone, the location's time zone, or problems, everything to fix, in the order of the form. coordinates, tracker_hours and tracker_name are the text in those fields; coordinates is one box for both latitude and longitude. Fields left out of a form take these defaults: empty text, options [], forecast_days 1. Reasons for coordinates are as in coordinates.json and for names as in tracker-names.json, with missing for an empty field and only_one for a single coordinate. Fields that are not sent are not checked. now is when the form is checked, written in the location's local offset, and is given where it matters: with daily_forecast, a tracker must last from now until the first 6:00 AM in the location's zone after now (at exactly 6:00 AM, the next day's), and one that ends exactly then is valid. Otherwise the problem is ends_before_daily_forecast, with minimum_hours, the fewest whole hours that would be valid. The apps count from now because they cannot know when the request will reach the server.",
+  "format_version": 1,
+  "cases": [
+    {
+      "name": "location only: a 1-day forecast",
+      "form": { "coordinates": "45.3735, -121.6959" },
+      "message": "RC1 45.3735 -121.6959 0000 0 1",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "neither a forecast nor a tracker is valid",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["no_forecast"] },
+      "message": "RC1 45.3735 -121.6959 0002 0 1",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "tracker with a forecast",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "24", "tracker_name": "Camp", "forecast_days": 3 },
+      "message": "RC1 45.3735 -121.6959 0001 24 3 Camp",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "tracker without a forecast",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_avy", "no_forecast"], "tracker_hours": "24", "tracker_name": "Camp" },
+      "message": "RC1 45.3735 -121.6959 0006 24 1 Camp",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "all three tracker options",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts", "track_avy", "daily_forecast"], "tracker_hours": "24", "tracker_name": "Camp" },
+      "now": "2026-06-15T18:00:00-07:00",
+      "message": "RC1 45.3735 -121.6959 2005 24 1 Camp",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "coordinates separated by a space",
+      "form": { "coordinates": "45.3735 -121.6959" },
+      "message": "RC1 45.3735 -121.6959 0000 0 1",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "zone is the location's",
+      "form": { "coordinates": "21.3069, -157.8583" },
+      "message": "RC1 21.3069 -157.8583 0000 0 1",
+      "zone": "Pacific/Honolulu"
+    },
+    {
+      "name": "1 tracker hour",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "1", "tracker_name": "Camp" },
+      "message": "RC1 45.3735 -121.6959 0001 1 1 Camp",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "168 tracker hours",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "168", "tracker_name": "Camp" },
+      "message": "RC1 45.3735 -121.6959 0001 168 1 Camp",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "tracker hours with spaces around and a leading zero",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": " 024 ", "tracker_name": "Camp" },
+      "message": "RC1 45.3735 -121.6959 0001 24 1 Camp",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "tracker name is tidied",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "24", "tracker_name": " Bob\u2019s  2 " },
+      "message": "RC1 45.3735 -121.6959 0001 24 1 Bob's 2",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "tracker fields are not checked or sent without a tracker option",
+      "form": { "coordinates": "45.3735, -121.6959", "tracker_hours": "999", "tracker_name": "Caf\u00e9" },
+      "message": "RC1 45.3735 -121.6959 0000 0 1",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "forecast days are not checked with no_forecast",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["no_forecast"], "forecast_days": 9 },
+      "message": "RC1 45.3735 -121.6959 0002 0 1",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "nothing entered",
+      "form": {},
+      "problems": [{"field": "coordinates", "problem": "missing"}]
+    },
+    {
+      "name": "only one number",
+      "form": { "coordinates": "-121.6959" },
+      "problems": [{"field": "coordinates", "problem": "only_one"}]
+    },
+    {
+      "name": "latitude with a letter",
+      "form": { "coordinates": "45.3735N, -121.6959" },
+      "problems": [{"field": "coordinates", "problem": "invalid_character", "character": "N"}]
+    },
+    {
+      "name": "longitude with the minus at the end",
+      "form": { "coordinates": "45.3735, 121.6959-" },
+      "problems": [{"field": "coordinates", "problem": "misplaced_minus"}]
+    },
+    {
+      "name": "missing minus sign",
+      "form": { "coordinates": "45.3735, 121.6959" },
+      "problems": [{"field": "coordinates", "problem": "outside_coverage"}]
+    },
+    {
+      "name": "latitude and longitude swapped",
+      "form": { "coordinates": "-121.6959, 45.3735" },
+      "problems": [{"field": "coordinates", "problem": "outside_coverage"}]
+    },
+    {
+      "name": "out of range",
+      "form": { "coordinates": "999, -121.6959" },
+      "problems": [{"field": "coordinates", "problem": "outside_coverage"}]
+    },
+    {
+      "name": "tracker option with no hours or name",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_avy"] },
+      "problems": [{"field": "tracker_hours", "problem": "missing"}, {"field": "tracker_name", "problem": "missing"}]
+    },
+    {
+      "name": "0 tracker hours",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "0", "tracker_name": "Camp" },
+      "problems": [{"field": "tracker_hours", "problem": "invalid"}]
+    },
+    {
+      "name": "169 tracker hours",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "169", "tracker_name": "Camp" },
+      "problems": [{"field": "tracker_hours", "problem": "invalid"}]
+    },
+    {
+      "name": "negative tracker hours",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "-5", "tracker_name": "Camp" },
+      "problems": [{"field": "tracker_hours", "problem": "invalid"}]
+    },
+    {
+      "name": "decimal tracker hours",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "24.5", "tracker_name": "Camp" },
+      "problems": [{"field": "tracker_hours", "problem": "invalid"}]
+    },
+    {
+      "name": "tracker hours with a plus sign",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "+24", "tracker_name": "Camp" },
+      "problems": [{"field": "tracker_hours", "problem": "invalid"}]
+    },
+    {
+      "name": "tracker hours with a unit",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "24h", "tracker_name": "Camp" },
+      "problems": [{"field": "tracker_hours", "problem": "invalid"}]
+    },
+    {
+      "name": "tracker hours with a space inside",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "2 4", "tracker_name": "Camp" },
+      "problems": [{"field": "tracker_hours", "problem": "invalid"}]
+    },
+    {
+      "name": "tracker hours in Arabic-Indic digits",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "\u0662\u0664", "tracker_name": "Camp" },
+      "problems": [{"field": "tracker_hours", "problem": "invalid"}]
+    },
+    {
+      "name": "tracker hours too long for a number",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "99999999999999999999", "tracker_name": "Camp" },
+      "problems": [{"field": "tracker_hours", "problem": "invalid"}]
+    },
+    {
+      "name": "tracker name with an accented letter",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "24", "tracker_name": "Caf\u00e9" },
+      "problems": [{"field": "tracker_name", "problem": "invalid_character", "character": "\u00e9"}]
+    },
+    {
+      "name": "tracker name of only spaces",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "24", "tracker_name": "   " },
+      "problems": [{"field": "tracker_name", "problem": "missing"}]
+    },
+    {
+      "name": "tracker name over 10 characters that skipped the field's cutoff",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "24", "tracker_name": "ABCDEFGHIJK" },
+      "problems": [{"field": "tracker_name", "problem": "too_long"}]
+    },
+    {
+      "name": "0 forecast days",
+      "form": { "coordinates": "45.3735, -121.6959", "forecast_days": 0 },
+      "problems": [{"field": "forecast_days", "problem": "invalid"}]
+    },
+    {
+      "name": "4 forecast days, over the apps' cap",
+      "form": { "coordinates": "45.3735, -121.6959", "forecast_days": 4 },
+      "problems": [{"field": "forecast_days", "problem": "invalid"}]
+    },
+    {
+      "name": "every field wrong, in the order of the form",
+      "form": { "coordinates": "4-5", "options": ["track_alerts"], "tracker_hours": "0", "forecast_days": 4, "tracker_name": "a_b" },
+      "problems": [{"field": "coordinates", "problem": "misplaced_minus"}, {"field": "tracker_hours", "problem": "invalid"}, {"field": "forecast_days", "problem": "invalid"}, {"field": "tracker_name", "problem": "invalid_character", "character": "_"}]
+    },
+    {
+      "name": "daily forecast: 24 hours from 6 PM reaches the next 6 AM",
+      "form": { "coordinates": "39.7392, -104.9903", "options": ["daily_forecast"], "tracker_hours": "24", "tracker_name": "Camp" },
+      "now": "2026-06-15T18:00:00-06:00",
+      "message": "RC1 39.7392 -104.9903 2000 24 1 Camp",
+      "zone": "America/Denver"
+    },
+    {
+      "name": "daily forecast: 12 hours from 6 PM ends exactly at 6 AM, which counts",
+      "form": { "coordinates": "39.7392, -104.9903", "options": ["daily_forecast"], "tracker_hours": "12", "tracker_name": "Camp" },
+      "now": "2026-06-15T18:00:00-06:00",
+      "message": "RC1 39.7392 -104.9903 2000 12 1 Camp",
+      "zone": "America/Denver"
+    },
+    {
+      "name": "daily forecast: 11 hours from 6 PM ends at 5 AM",
+      "form": { "coordinates": "39.7392, -104.9903", "options": ["daily_forecast"], "tracker_hours": "11", "tracker_name": "Camp" },
+      "now": "2026-06-15T18:00:00-06:00",
+      "problems": [{"field": "tracker_hours", "problem": "ends_before_daily_forecast", "minimum_hours": 12}]
+    },
+    {
+      "name": "daily forecast: at 5:59 AM, 1 hour reaches today's 6 AM",
+      "form": { "coordinates": "39.7392, -104.9903", "options": ["daily_forecast"], "tracker_hours": "1", "tracker_name": "Camp" },
+      "now": "2026-06-15T05:59:00-06:00",
+      "message": "RC1 39.7392 -104.9903 2000 1 1 Camp",
+      "zone": "America/Denver"
+    },
+    {
+      "name": "daily forecast: at exactly 6:00 AM, today's forecast is due now, so 23 hours misses tomorrow's",
+      "form": { "coordinates": "39.7392, -104.9903", "options": ["daily_forecast"], "tracker_hours": "23", "tracker_name": "Camp" },
+      "now": "2026-06-15T06:00:00-06:00",
+      "problems": [{"field": "tracker_hours", "problem": "ends_before_daily_forecast", "minimum_hours": 24}]
+    },
+    {
+      "name": "daily forecast: at exactly 6:00 AM, 24 hours reaches tomorrow's 6 AM",
+      "form": { "coordinates": "39.7392, -104.9903", "options": ["daily_forecast"], "tracker_hours": "24", "tracker_name": "Camp" },
+      "now": "2026-06-15T06:00:00-06:00",
+      "message": "RC1 39.7392 -104.9903 2000 24 1 Camp",
+      "zone": "America/Denver"
+    },
+    {
+      "name": "daily forecast: 168 hours, the longest tracker, with alerts and avalanche too",
+      "form": { "coordinates": "39.7392, -104.9903", "options": ["track_alerts", "track_avy", "daily_forecast"], "tracker_hours": "168", "tracker_name": "Camp" },
+      "now": "2026-06-15T18:00:00-06:00",
+      "message": "RC1 39.7392 -104.9903 2005 168 1 Camp",
+      "zone": "America/Denver"
+    },
+    {
+      "name": "daily forecast: the night clocks spring forward, 11 hours from 6 PM MST reaches 6 AM MDT",
+      "form": { "coordinates": "39.7392, -104.9903", "options": ["daily_forecast"], "tracker_hours": "11", "tracker_name": "Camp" },
+      "now": "2026-03-07T18:00:00-07:00",
+      "message": "RC1 39.7392 -104.9903 2000 11 1 Camp",
+      "zone": "America/Denver"
+    },
+    {
+      "name": "daily forecast: the night clocks spring forward, 10 hours from 6 PM MST ends at 5 AM MDT",
+      "form": { "coordinates": "39.7392, -104.9903", "options": ["daily_forecast"], "tracker_hours": "10", "tracker_name": "Camp" },
+      "now": "2026-03-07T18:00:00-07:00",
+      "problems": [{"field": "tracker_hours", "problem": "ends_before_daily_forecast", "minimum_hours": 11}]
+    },
+    {
+      "name": "daily forecast: the night clocks fall back, 12 hours from 6 PM MDT ends at 5 AM MST",
+      "form": { "coordinates": "39.7392, -104.9903", "options": ["daily_forecast"], "tracker_hours": "12", "tracker_name": "Camp" },
+      "now": "2026-10-31T18:00:00-06:00",
+      "problems": [{"field": "tracker_hours", "problem": "ends_before_daily_forecast", "minimum_hours": 13}]
+    },
+    {
+      "name": "daily forecast: the night clocks fall back, 13 hours from 6 PM MDT reaches 6 AM MST",
+      "form": { "coordinates": "39.7392, -104.9903", "options": ["daily_forecast"], "tracker_hours": "13", "tracker_name": "Camp" },
+      "now": "2026-10-31T18:00:00-06:00",
+      "message": "RC1 39.7392 -104.9903 2000 13 1 Camp",
+      "zone": "America/Denver"
+    },
+    {
+      "name": "daily forecast: Phoenix stays on standard time: the night Denver springs forward, 11 hours from 6 PM ends at 5 AM",
+      "form": { "coordinates": "33.4484, -112.0740", "options": ["daily_forecast"], "tracker_hours": "11", "tracker_name": "Camp" },
+      "now": "2026-03-07T18:00:00-07:00",
+      "problems": [{"field": "tracker_hours", "problem": "ends_before_daily_forecast", "minimum_hours": 12}]
+    },
+    {
+      "name": "daily forecast: the location's zone counts, not the phone's: 11 hours from midnight in New York reaches 6 AM",
+      "form": { "coordinates": "40.7128, -74.0060", "options": ["daily_forecast"], "tracker_hours": "11", "tracker_name": "Camp" },
+      "now": "2026-07-01T00:00:00-04:00",
+      "message": "RC1 40.7128 -74.0060 2000 11 1 Camp",
+      "zone": "America/New_York"
+    },
+    {
+      "name": "daily forecast: the location's zone counts, not the phone's: the same moment in Honolulu is 6 PM, and 11 hours misses",
+      "form": { "coordinates": "21.3069, -157.8583", "options": ["daily_forecast"], "tracker_hours": "11", "tracker_name": "Camp" },
+      "now": "2026-06-30T18:00:00-10:00",
+      "problems": [{"field": "tracker_hours", "problem": "ends_before_daily_forecast", "minimum_hours": 12}]
+    },
+    {
+      "name": "daily forecast: Guam, west of the date line: at 5 AM local, 1 hour reaches today's 6 AM",
+      "form": { "coordinates": "13.4757, 144.7489", "options": ["daily_forecast"], "tracker_hours": "1", "tracker_name": "Camp" },
+      "now": "2026-07-02T05:00:00+10:00",
+      "message": "RC1 13.4757 144.7489 2000 1 1 Camp",
+      "zone": "Pacific/Guam"
+    },
+    {
+      "name": "daily forecast: too short even though the alerts tracker alone would be valid",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts", "daily_forecast"], "tracker_hours": "11", "tracker_name": "Camp" },
+      "now": "2026-06-15T18:00:00-07:00",
+      "problems": [{"field": "tracker_hours", "problem": "ends_before_daily_forecast", "minimum_hours": 12}]
+    },
+    {
+      "name": "daily forecast: the same hours without it are valid",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["track_alerts"], "tracker_hours": "11", "tracker_name": "Camp" },
+      "now": "2026-06-15T18:00:00-07:00",
+      "message": "RC1 45.3735 -121.6959 0001 11 1 Camp",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "daily forecast: too short with no_forecast, which only drops the forecast in the reply",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["no_forecast", "daily_forecast"], "tracker_hours": "1", "tracker_name": "Camp" },
+      "now": "2026-06-15T18:00:00-07:00",
+      "problems": [{"field": "tracker_hours", "problem": "ends_before_daily_forecast", "minimum_hours": 12}]
+    },
+    {
+      "name": "daily forecast: hours that are not valid are reported as that",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["daily_forecast"], "tracker_hours": "0", "tracker_name": "Camp" },
+      "now": "2026-06-15T18:00:00-07:00",
+      "problems": [{"field": "tracker_hours", "problem": "invalid"}]
+    },
+    {
+      "name": "daily forecast: not checked without a location, since its time zone is not known",
+      "form": { "coordinates": "", "options": ["daily_forecast"], "tracker_hours": "1", "tracker_name": "Camp" },
+      "now": "2026-06-15T18:00:00-07:00",
+      "problems": [{"field": "coordinates", "problem": "missing"}]
+    },
+    {
+      "name": "daily forecast: too short is reported with the form's other problems",
+      "form": { "coordinates": "45.3735, -121.6959", "options": ["daily_forecast"], "tracker_hours": "1", "tracker_name": "" },
+      "now": "2026-06-15T18:00:00-07:00",
+      "problems": [{"field": "tracker_hours", "problem": "ends_before_daily_forecast", "minimum_hours": 12}, {"field": "tracker_name", "problem": "missing"}]
+    },
+    {
+      "name": "coordinates with a pasted minus sign U+2212",
+      "form": { "coordinates": "45.3735, \u2212121.6959" },
+      "message": "RC1 45.3735 -121.6959 0000 0 1",
+      "zone": "America/Los_Angeles"
+    },
+    {
+      "name": "longitude not typed yet after the comma",
+      "form": { "coordinates": "45.3735," },
+      "problems": [{"field": "coordinates", "problem": "invalid_pair"}]
+    },
+    {
+      "name": "a space in place of the period reads as a pair outside coverage",
+      "form": { "coordinates": "45 3735" },
+      "problems": [{"field": "coordinates", "problem": "outside_coverage"}]
+    }
+  ]
+}

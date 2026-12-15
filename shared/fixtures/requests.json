@@ -148,7 +148,7 @@
       "message": "RC1 44.0512 -123.0921 0001 24 1 Bob's 1-2"
     },
     {
-      "name": "daily forecast under 24 hours still encodes (the app warns but does not block)",
+      "name": "daily forecast for 12 hours encodes (whether it reaches 6 AM is checked before encoding, see forms.json)",
       "request": {
         "latitude": 44.0512, "longitude": -123.0921,
         "options": ["daily_forecast"], "tracker_hours": 12, "forecast_days": 1, "tracker_name": "Camp"

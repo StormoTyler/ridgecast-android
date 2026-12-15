@@ -2,7 +2,7 @@
 
 The output holds simplified polygons for every US time zone (the 50 states, Puerto Rico, the US
 Virgin Islands, Guam, the Northern Mariana Islands and American Samoa). The Android and iOS apps
-use it to find a location's time zone offline, for the daily forecast warning, and to tell whether
+use it to find a location's time zone offline, for the daily forecast check, and to tell whether
 a location is inside NWS coverage: a point in no US zone is outside it.
 
 Usage, from the repository root:
