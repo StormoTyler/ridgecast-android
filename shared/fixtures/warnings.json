@@ -1,5 +1,5 @@
 {
-  "description": "Request warning cases shared by the Android and iOS apps. Each request, sent at now from a location in zone, must give exactly these warnings. zone is the location's time zone id, or null for a location outside US coverage; zone_unknown true means the app could not tell, as before the time zone data has loaded. The daily forecast warning: take the first 6:00 AM in the location's zone after now (at exactly 6:00 AM, the next day's); warn if now plus tracker_hours is before it. now stands for when the tracker starts, since the apps cannot know when a request will reach the server. now is written in the location's local offset to keep the cases readable. Request fields are as in requests.json; the latitude and longitude are only for reference, since zone is given.",
+  "description": "Request warning cases shared by the Android and iOS apps. Each request, sent at now from a location in zone, must give exactly these warnings. zone is the location's time zone id; a location in no US time zone is rejected before this, so it has no cases here (see timezones.json). The daily forecast warning: take the first 6:00 AM in the location's zone after now (at exactly 6:00 AM, the next day's); warn if now plus tracker_hours is before it. now stands for when the tracker starts, since the apps cannot know when a request will reach the server. now is written in the location's local offset to keep the cases readable. Request fields are as in requests.json; the latitude and longitude are only for reference, since zone is given.",
   "format_version": 1,
   "cases": [
     {
@@ -102,24 +102,6 @@
       "name": "Guam, west of the date line: at 5 AM local, 1 hour reaches today's 6 AM",
       "request": { "latitude": 13.4757, "longitude": 144.7489, "options": ["daily_forecast"], "tracker_hours": 1, "tracker_name": "Camp" },
       "now": "2026-07-02T05:00:00+10:00", "zone": "Pacific/Guam",
-      "warnings": []
-    },
-    {
-      "name": "outside coverage",
-      "request": { "latitude": 49.2827, "longitude": -123.1207, "forecast_days": 2 },
-      "now": "2026-06-15T18:00:00-07:00", "zone": null,
-      "warnings": ["outside_coverage"]
-    },
-    {
-      "name": "outside coverage, the daily forecast check is skipped: there is no US time zone to find 6 AM in",
-      "request": { "latitude": 49.2827, "longitude": -123.1207, "options": ["daily_forecast"], "tracker_hours": 1, "tracker_name": "Camp" },
-      "now": "2026-06-15T18:00:00-07:00", "zone": null,
-      "warnings": ["outside_coverage"]
-    },
-    {
-      "name": "zone unknown, as before the time zone data has loaded: no warnings, even for a 1-hour daily forecast tracker",
-      "request": { "latitude": 39.7392, "longitude": -104.9903, "options": ["daily_forecast"], "tracker_hours": 1, "tracker_name": "Camp" },
-      "now": "2026-06-15T18:00:00-06:00", "zone": null, "zone_unknown": true,
       "warnings": []
     }
   ]

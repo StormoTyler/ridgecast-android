@@ -41,7 +41,7 @@ TZDATA_SHA256 = "01b4a91cec5167ed48c11e8ab78f2048cead78ce94b0cafcad0ae8c5a3044d3
 # zone.tab country codes for the areas NWS covers
 COUNTRY_CODES = {"US", "PR", "VI", "GU", "MP", "AS"}
 
-# about 110 m north to south, less east to west; accepted near zone borders, since the apps only warn
+# about 110 m north to south, less east to west; accepted near zone borders and the edge of coverage
 SIMPLIFY_TOLERANCE_DEGREES = 0.001
 COORDINATE_DECIMALS = 4
 

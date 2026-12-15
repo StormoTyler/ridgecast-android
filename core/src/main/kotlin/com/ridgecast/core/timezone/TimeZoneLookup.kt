@@ -7,7 +7,8 @@ import java.time.ZoneId
  * coverage. Also null for coordinates that are not numbers.
  *
  * The boundaries are simplified to about 110 m, so a location that close to a zone border, or to
- * the edge of territorial waters, may get the zone next to it. The apps only warn on the result.
+ * the edge of territorial waters, may get the zone next to it. The same error can put a location
+ * just inside the edge of coverage outside it, or the reverse.
  */
 fun timeZoneAt(data: TimeZoneData, latitude: Double, longitude: Double): ZoneId? =
     data.zones.firstOrNull { zone -> zone.polygons.any { it.contains(longitude, latitude) } }?.id

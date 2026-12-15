@@ -1,6 +1,5 @@
 package com.ridgecast.core.request
 
-import com.ridgecast.core.timezone.LocationZone
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalTime
@@ -14,9 +13,6 @@ import java.time.ZonedDateTime
 enum class RequestWarning {
     /** The daily forecast tracker may end before the next 6 AM forecast at the location. */
     DAILY_FORECAST_MAY_MISS,
-
-    /** The location is outside NWS coverage, so the server may have no forecast for it. */
-    OUTSIDE_COVERAGE,
 }
 
 /** The local time at the location when the server sends daily forecasts. */
@@ -29,17 +25,11 @@ val DAILY_FORECAST_TIME: LocalTime = LocalTime.of(6, 0)
  * actually reach the server: a message sent without service can wait hours before it goes out. The
  * server replies when the tracker starts, and that reply is what tells the user its real times.
  *
- * The request is assumed valid: [encodeRequest] rejects the invalid ones. With [LocationZone.Unknown]
- * there are no warnings, since the app cannot tell. Outside coverage, the daily forecast check is
- * skipped, since the location has no US time zone to find 6 AM in.
+ * The request is assumed valid: [encodeRequest] rejects the invalid ones, and a location outside
+ * coverage is rejected before there is a zone to pass here.
  */
-fun requestWarnings(request: Request, now: Instant, zone: LocationZone): Set<RequestWarning> =
-    when (zone) {
-        is LocationZone.InZone ->
-            if (dailyForecastMayMiss(request, now, zone.zoneId)) setOf(RequestWarning.DAILY_FORECAST_MAY_MISS) else emptySet()
-        LocationZone.OutsideCoverage -> setOf(RequestWarning.OUTSIDE_COVERAGE)
-        LocationZone.Unknown -> emptySet()
-    }
+fun requestWarnings(request: Request, now: Instant, zone: ZoneId): Set<RequestWarning> =
+    if (dailyForecastMayMiss(request, now, zone)) setOf(RequestWarning.DAILY_FORECAST_MAY_MISS) else emptySet()
 
 /**
  * The first [DAILY_FORECAST_TIME] in [zone] after [now]. At exactly 6 AM, that is tomorrow's.

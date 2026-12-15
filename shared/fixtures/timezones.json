@@ -1,5 +1,5 @@
 {
-  "description": "Known places and the US time zone each is in, or null for a place outside US coverage. Shared by the Android and iOS apps, whose time zone lookup must give these results from shared/timezones/us-timezones.json, and by shared/tools/build_timezones.py, which checks every build against them.",
+  "description": "Known places and the US time zone each is in, or null for a place outside US coverage, which the apps reject as a request location. Shared by the Android and iOS apps, whose time zone lookup must give these results from shared/timezones/us-timezones.json, and by shared/tools/build_timezones.py, which checks every build against them.",
   "format_version": 1,
   "cases": [
     { "name": "Seattle", "latitude": 47.6062, "longitude": -122.3321, "zone": "America/Los_Angeles" },
@@ -49,6 +49,9 @@
     { "name": "Vancouver, BC", "latitude": 49.2827, "longitude": -123.1207, "zone": null },
     { "name": "Tijuana, Mexico", "latitude": 32.5149, "longitude": -117.0382, "zone": null },
     { "name": "45 km off the Oregon coast, outside territorial waters", "latitude": 44.6, "longitude": -124.65, "zone": null },
-    { "name": "Open Pacific", "latitude": 30.0, "longitude": -140.0, "zone": null }
+    { "name": "Open Pacific", "latitude": 30.0, "longitude": -140.0, "zone": null },
+    { "name": "Mt Hood typed without its minus sign", "latitude": 45.3735, "longitude": 121.6959, "zone": null },
+    { "name": "Mt Hood typed with latitude and longitude swapped", "latitude": -121.6959, "longitude": 45.3735, "zone": null },
+    { "name": "45,3735 typed with a decimal comma, read as a pair", "latitude": 45.0, "longitude": 3735.0, "zone": null }
   ]
 }

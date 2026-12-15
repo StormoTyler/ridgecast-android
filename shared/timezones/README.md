@@ -8,9 +8,10 @@ The Android and iOS apps use it offline to:
 
 - find a location's time zone, for the warning that a daily forecast tracker may end before the
   next 6 AM forecast at the location
-- tell whether a location is inside NWS coverage: a point in no US time zone is outside it
+- reject a location outside NWS coverage: a point in no US time zone is outside it
 
-Both are warnings only, so the simplification (about 110 m) is accepted near zone borders.
+The simplification (about 110 m) is accepted: a location that close to a zone border may get the zone
+next to it, and one that close to the edge of coverage may be wrongly accepted or rejected.
 
 ## Generating it
 

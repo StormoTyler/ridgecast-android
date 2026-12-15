@@ -6,9 +6,7 @@ import com.ridgecast.core.request.Request
 import com.ridgecast.core.request.RequestOption
 import com.ridgecast.core.request.RequestWarning
 import com.ridgecast.core.request.requestWarnings
-import com.ridgecast.core.timezone.LocationZone
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.int
@@ -60,9 +58,10 @@ class SharedFixtureTest {
         cases("warnings.json").map { case ->
             DynamicTest.dynamicTest(case.name) {
                 val now = OffsetDateTime.parse(case.json.getValue("now").jsonPrimitive.content).toInstant()
+                val zone = ZoneId.of(case.json.getValue("zone").jsonPrimitive.content)
                 val expected = case.json.getValue("warnings").jsonArray
                     .map { RequestWarning.valueOf(it.jsonPrimitive.content.uppercase()) }.toSet()
-                assertEquals(expected, requestWarnings(case.request, now, locationZone(case.json)))
+                assertEquals(expected, requestWarnings(case.request, now, zone))
             }
         }
 
@@ -72,13 +71,6 @@ class SharedFixtureTest {
         fixtureCases(fileName).map { case ->
             Case(case.getValue("name").jsonPrimitive.content, parseRequest(case.getValue("request").jsonObject), case)
         }
-
-    /** The case's location zone: zone_unknown, else zone, with null meaning outside coverage. */
-    private fun locationZone(json: JsonObject): LocationZone {
-        if (json["zone_unknown"]?.jsonPrimitive?.boolean == true) return LocationZone.Unknown
-        val id = json.getValue("zone").jsonPrimitive.contentOrNull ?: return LocationZone.OutsideCoverage
-        return LocationZone.InZone(ZoneId.of(id))
-    }
 
     private fun parseRequest(json: JsonObject) = Request(
         latitude = json.getValue("latitude").jsonPrimitive.double,
