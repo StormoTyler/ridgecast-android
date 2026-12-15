@@ -39,6 +39,22 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // the time zone boundaries shared with the iOS app, bundled from where they are
+    sourceSets.getByName("main").assets.directories.add("../shared/timezones")
+    androidResources {
+        ignoreAssetsPatterns += "README.md"
+    }
+
+    testOptions {
+        unitTests.all { it.useJUnitPlatform() }
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    val timeZones = rootProject.layout.projectDirectory.dir("shared/timezones")
+    inputs.dir(timeZones).withPropertyName("sharedTimeZones").withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("ridgecast.timezones", timeZones.asFile.absolutePath)
 }
 
 dependencies {
@@ -46,9 +62,15 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.kotlinx.coroutines.android)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     debugImplementation(libs.compose.ui.tooling)
+
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
