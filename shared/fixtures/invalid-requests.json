@@ -83,14 +83,6 @@
       "field": "tracker_name"
     },
     {
-      "name": "name with a smart apostrophe",
-      "request": {
-        "latitude": 44.0512, "longitude": -123.0921,
-        "options": ["track_alerts"], "tracker_hours": 24, "tracker_name": "Bob’s"
-      },
-      "field": "tracker_name"
-    },
-    {
       "name": "name with an accented letter",
       "request": {
         "latitude": 44.0512, "longitude": -123.0921,

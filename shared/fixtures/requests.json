@@ -140,6 +140,14 @@
       "message": "RC1 44.0512 -123.0921 0001 1 1 A-'.#&()/Z"
     },
     {
+      "name": "curly apostrophe and en dash in a name are sent as plain ones",
+      "request": {
+        "latitude": 44.0512, "longitude": -123.0921,
+        "options": ["track_alerts"], "tracker_hours": 24, "tracker_name": "Bob\u2019s 1\u20132"
+      },
+      "message": "RC1 44.0512 -123.0921 0001 24 1 Bob's 1-2"
+    },
+    {
       "name": "daily forecast under 24 hours still encodes (the app warns but does not block)",
       "request": {
         "latitude": 44.0512, "longitude": -123.0921,

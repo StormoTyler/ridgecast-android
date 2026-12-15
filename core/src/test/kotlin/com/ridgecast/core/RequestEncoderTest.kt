@@ -1,8 +1,8 @@
 package com.ridgecast.core
 
+import com.ridgecast.core.name.normalizeTrackerName
 import com.ridgecast.core.request.encodeRequest
 import com.ridgecast.core.request.InvalidRequestException
-import com.ridgecast.core.request.normalizeTrackerName
 import com.ridgecast.core.request.Request
 import com.ridgecast.core.request.RequestField
 import com.ridgecast.core.request.RequestOption

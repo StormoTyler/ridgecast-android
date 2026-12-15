@@ -1,5 +1,9 @@
 package com.ridgecast.core.location
 
+import com.ridgecast.core.text.firstCharacterNotIn
+import com.ridgecast.core.text.plainText
+import com.ridgecast.core.text.spaceRun
+
 /** What the text of a latitude or longitude field holds, from [parseCoordinateText]. */
 sealed interface CoordinateText {
     /** Nothing typed yet. Not an error, but there is no location to use. */
@@ -33,19 +37,9 @@ enum class CoordinateProblem {
     INCOMPLETE_NUMBER,
 }
 
-// Pasted text often has one of these in place of "-": hyphen, non-breaking hyphen, figure dash,
-// en dash, em dash, minus sign
-private const val DASHES = "\u2010\u2011\u2012\u2013\u2014\u2212"
-
-// Pasted text often has one of these in place of a space: tab, line breaks, non-breaking space,
-// thin space, line separator, narrow non-breaking space
-private const val SPACES = "\t\n\r\u00A0\u2009\u2028\u202F"
-
 private const val ALLOWED = "0123456789,.- "
 
 private val numberPattern = Regex("-?[0-9]+(\\.[0-9]+)?")
-
-private val spaceRun = Regex(" +")
 
 /**
  * Reads the text of a coordinate field: a number, or a latitude and longitude pair separated by a
@@ -57,8 +51,8 @@ private val spaceRun = Regex(" +")
  * typed for 45.3735, which reads as a pair.
  */
 fun parseCoordinateText(text: String): CoordinateText {
-    val plain = text.map(::plainCharacter).joinToString("")
-    firstCharacterNotAllowed(plain)?.let {
+    val plain = plainText(text)
+    firstCharacterNotIn(ALLOWED, plain)?.let {
         return CoordinateText.Invalid(CoordinateProblem.INVALID_CHARACTER, it)
     }
 
@@ -75,19 +69,6 @@ fun parseCoordinateText(text: String): CoordinateText {
         1 -> CoordinateText.SingleNumber(numbers[0])
         else -> CoordinateText.LatLonPair(Coordinate(latitude = numbers[0], longitude = numbers[1]))
     }
-}
-
-/** The character with any dash as "-" and any space as " ". */
-private fun plainCharacter(char: Char): Char = when (char) {
-    in DASHES -> '-'
-    in SPACES -> ' '
-    else -> char
-}
-
-/** The first character not allowed, whole even when it takes two Chars, as an emoji does. */
-private fun firstCharacterNotAllowed(text: String): String? {
-    val index = text.indexOfFirst { it !in ALLOWED }
-    return if (index == -1) null else String(Character.toChars(text.codePointAt(index)))
 }
 
 /** What is wrong with how the text splits into numbers, or null if it is one number or a pair. */

@@ -1,5 +1,9 @@
 package com.ridgecast.core.request
 
+import com.ridgecast.core.name.MAX_TRACKER_NAME_LENGTH
+import com.ridgecast.core.name.TrackerNameProblem
+import com.ridgecast.core.name.normalizeTrackerName
+import com.ridgecast.core.name.trackerNameProblem
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Locale
@@ -13,7 +17,8 @@ import java.util.Locale
  * - Coordinates are rounded half up to 4 decimal places and always written with 4.
  * - Without a tracker option, the duration is sent as 0 and no name is sent.
  * - With NO_FORECAST, the forecast length is sent as 1.
- * - The tracker name is trimmed and runs of spaces become one space.
+ * - The tracker name is trimmed, runs of spaces become one space, and curly apostrophes and long
+ *   dashes become plain ones.
  *
  * A request that would still be rejected by the server, or that is over the apps' own limits,
  * throws InvalidRequestException. The UI should validate first and show the user what to fix;
@@ -28,11 +33,8 @@ const val MAX_TRACKER_HOURS = 168
 // the Android and iOS apps send at most 3 days; the server accepts up to 7, and a user can edit
 // the number in the message by hand
 const val MAX_FORECAST_DAYS = 3
-const val MAX_TRACKER_NAME_LENGTH = 10
 
 private const val COORDINATE_DECIMALS = 4
-private val trackerNameChars = Regex("[A-Za-z0-9 '.#&()/-]+")
-private val whitespaceRun = Regex("\\s+")
 
 /** The request field that could not be encoded. Names match the shared fixtures. */
 enum class RequestField(val fieldName: String) {
@@ -57,9 +59,6 @@ fun encodeRequest(request: Request): String =
         encodeForecastDays(request).toString(),
         encodeTrackerName(request),
     ).joinToString(" ")
-
-/** Trims [name] and turns each run of whitespace into one space, as the server reads it. */
-fun normalizeTrackerName(name: String): String = name.trim().replace(whitespaceRun, " ")
 
 private fun encodeCoordinate(value: Double, limit: Int, field: RequestField): String {
     if (!value.isFinite()) {
@@ -96,13 +95,12 @@ private fun encodeForecastDays(request: Request): Int = when {
 /** The name to send, or null when the request creates no tracker. */
 private fun encodeTrackerName(request: Request): String? {
     if (!request.createsTracker) return null
-    val name = normalizeTrackerName(request.trackerName.orEmpty())
-    val problem = when {
-        name.isEmpty() -> "tracker_name is required when a tracker option is on"
-        name.length > MAX_TRACKER_NAME_LENGTH ->
-            "tracker_name must be at most $MAX_TRACKER_NAME_LENGTH characters"
-        !trackerNameChars.matches(name) -> "tracker_name contains a character that is not allowed"
-        else -> null
+    val name = request.trackerName.orEmpty()
+    val message = when (trackerNameProblem(name)) {
+        null -> return normalizeTrackerName(name)
+        TrackerNameProblem.Empty -> "tracker_name is required when a tracker option is on"
+        TrackerNameProblem.TooLong -> "tracker_name must be at most $MAX_TRACKER_NAME_LENGTH characters"
+        is TrackerNameProblem.InvalidCharacter -> "tracker_name contains a character that is not allowed"
     }
-    return if (problem == null) name else throw InvalidRequestException(RequestField.TRACKER_NAME, problem)
+    throw InvalidRequestException(RequestField.TRACKER_NAME, message)
 }
