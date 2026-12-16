@@ -40,8 +40,8 @@ android {
         compose = true
     }
 
-    // the time zone boundaries shared with the iOS app, bundled from where they are
-    sourceSets.getByName("main").assets.directories.add("../shared/timezones")
+    // the time zone boundaries and policies shared with the iOS app, bundled from where they are
+    sourceSets.getByName("main").assets.directories.addAll(listOf("../shared/timezones", "../shared/policies"))
     androidResources {
         ignoreAssetsPatterns += "README.md"
     }
@@ -55,6 +55,10 @@ tasks.withType<Test>().configureEach {
     val timeZones = rootProject.layout.projectDirectory.dir("shared/timezones")
     inputs.dir(timeZones).withPropertyName("sharedTimeZones").withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("ridgecast.timezones", timeZones.asFile.absolutePath)
+
+    val policies = rootProject.layout.projectDirectory.dir("shared/policies")
+    inputs.dir(policies).withPropertyName("sharedPolicies").withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("ridgecast.policies", policies.asFile.absolutePath)
 }
 
 dependencies {

@@ -3,6 +3,23 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <string name="app_name">RidgeCast</string>
 
+    <string name="menu">Menu</string>
+    <string name="back">Back</string>
+    <string name="terms">Terms</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="no_app_for_link">No app was found to open %1$s</string>
+
+    <!-- these are Markdown, with each block on one line -->
+    <string name="consent_welcome"># Welcome to RidgeCast\nRidgeCast writes a text message that asks for backcountry weather and avalanche information. You send it from your phone\u2019s messaging app.</string>
+    <string name="consent_terms_changed"># Our terms have changed\nPlease read and agree to the new terms to keep using RidgeCast.</string>
+    <string name="consent_privacy_changed"># Our privacy policy has changed\nPlease read and agree to the new privacy policy to keep using RidgeCast.</string>
+    <string name="consent_both_changed"># Our terms and privacy policy have changed\nPlease read and agree to the new versions to keep using RidgeCast.</string>
+    <string name="consent_statement">&gt; RidgeCast doesn\u2019t replace proper trip planning and good judgment in the backcountry. Forecasts and alerts can be wrong or out of date, and text messages can be delayed or never arrive.\nYou must be at least 13 years old to use RidgeCast. If you\u2019re under 18, a parent or legal guardian must give permission and agree to the terms on your behalf.\nBy tapping Agree, you agree to the [terms](https://ridgecast.app/terms) and the [privacy policy](https://ridgecast.app/privacy).</string>
+    <string name="agree">Agree</string>
+    <!-- keep in line with the SMS program terms in shared/policies/terms.md -->
+    <string name="sms_terms" tools:ignore="TypographyDashes">By texting a request to RidgeCast at +1 (888) 688-0230, you agree to receive its reply, and the messages of any tracker it starts, from RidgeCast. Message frequency varies: a reply may take several messages, and a tracker texts you only when there\u2019s something new, plus a daily forecast if you chose one, until it ends (at most 7 days). RidgeCast is free. Message and data rates may apply. Reply **STOP** to opt out, **HELP** for help. [Terms](https://ridgecast.app/terms) \u00b7 [Privacy policy](https://ridgecast.app/privacy)</string>
+    <string name="sms_terms_other_server">This number isn\u2019t the RidgeCast server\u2019s. Other servers are run by other people, and their own terms apply.</string>
+
     <string name="coordinates">Coordinates</string>
     <string name="coordinates_clear">Clear coordinates</string>
     <string name="coordinates_hint">Latitude, longitude. Example: 45.3735, -121.6959</string>

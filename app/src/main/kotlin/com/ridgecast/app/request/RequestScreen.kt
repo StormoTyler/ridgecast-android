@@ -26,11 +26,13 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.ridgecast.app.R
 import com.ridgecast.app.location.LocationSearch
 import com.ridgecast.app.location.rememberLocationPermission
+import com.ridgecast.app.navigation.AppHeader
 import com.ridgecast.app.request.components.DestinationSection
 import com.ridgecast.app.request.components.ForecastSection
 import com.ridgecast.app.request.components.LocationFinder
 import com.ridgecast.app.request.components.LocationSection
 import com.ridgecast.app.request.components.MessagePreview
+import com.ridgecast.app.request.components.SmsTerms
 import com.ridgecast.app.request.components.SwitchRow
 import com.ridgecast.app.request.components.TrackerSection
 import com.ridgecast.app.send.copyMessage
@@ -53,6 +55,7 @@ fun RequestScreen(
     update: (RequestEntry.() -> RequestEntry) -> Unit,
     onFindLocation: () -> Unit,
     onStopSearch: () -> Unit,
+    onLink: (String) -> Unit,
 ) {
     // a daily forecast depends on the time, which has moved on when the user comes back to the app
     var checkedAt by remember { mutableStateOf(Instant.now()) }
@@ -108,6 +111,7 @@ fun RequestScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            AppHeader(onOpenPolicy = { onLink(it.url) })
             LocationSection(entry, view.problems[FormField.COORDINATES], update)
             LocationFinder(search, onFind = find, onStop = onStopSearch)
             ForecastSection(entry, choose)
@@ -119,6 +123,7 @@ fun RequestScreen(
                 onChange = { on -> choose { withOption(RequestOption.BRIEF, on) } },
             )
             DestinationSection(entry, shownPhoneProblem(entry), update, choose)
+            SmsTerms(entry.phoneNumber, onLink)
         }
     }
 }

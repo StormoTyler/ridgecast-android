@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For Android 12 and later. backup_rules.xml is the same for earlier versions. -->
+<data-extraction-rules>
+    <!-- a new phone can have a new owner, who has not agreed to anything yet -->
+    <cloud-backup>
+        <exclude domain="sharedpref" path="consent.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="consent.xml" />
+    </device-transfer>
+</data-extraction-rules>

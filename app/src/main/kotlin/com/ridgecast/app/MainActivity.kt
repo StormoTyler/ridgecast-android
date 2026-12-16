@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ridgecast.app.navigation.AppScreens
 import com.ridgecast.app.request.RequestScreen
 import com.ridgecast.app.request.RequestViewModel
 import com.ridgecast.app.ui.theme.RidgeCastTheme
@@ -21,14 +22,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             RidgeCastTheme {
                 val zones by timeZones.collectAsStateWithLifecycle()
-                RequestScreen(
-                    entry = requestViewModel.entry,
-                    search = requestViewModel.search,
-                    zones = zones,
-                    update = requestViewModel::update,
-                    onFindLocation = requestViewModel::findLocation,
-                    onStopSearch = requestViewModel::stopSearch,
-                )
+                AppScreens { onLink ->
+                    RequestScreen(
+                        entry = requestViewModel.entry,
+                        search = requestViewModel.search,
+                        zones = zones,
+                        update = requestViewModel::update,
+                        onFindLocation = requestViewModel::findLocation,
+                        onStopSearch = requestViewModel::stopSearch,
+                        onLink = onLink,
+                    )
+                }
             }
         }
     }

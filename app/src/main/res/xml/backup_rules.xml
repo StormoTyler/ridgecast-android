@@ -1,3 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Whether consent state is backed up is still to be decided. -->
-<full-backup-content />
+<!-- For Android 11 and earlier. data_extraction_rules.xml is the same for later versions. -->
+<full-backup-content>
+    <!-- a new phone can have a new owner, who has not agreed to anything yet -->
+    <exclude domain="sharedpref" path="consent.xml" />
+</full-backup-content>
