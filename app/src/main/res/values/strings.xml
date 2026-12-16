@@ -17,6 +17,19 @@
     <string name="outside_coverage">This is outside the US and its territories. Check for a missing minus sign or swapped numbers.</string>
     <string name="outside_coverage_read_as">Latitude %1$s, longitude %2$s is outside the US and its territories. Check for a missing minus sign or swapped numbers.</string>
 
+    <string name="use_my_location">Use my location</string>
+    <string name="location_searching">Finding your location. This can take a minute or two.</string>
+    <string name="cancel">Cancel</string>
+    <!-- 1: a time such as 3:45 PM, or a date and time if it was not today -->
+    <string name="location_found">Your location at %1$s, accurate to about %2$d feet</string>
+    <string name="location_no_gps">This device has no GPS, so type in the coordinates instead.</string>
+    <string name="location_not_allowed">RidgeCast isn\u2019t allowed to use your location. Allow it in settings, or type in the coordinates.</string>
+    <string name="location_only_approximate">RidgeCast needs your precise location, since an approximate one can be miles off. Allow it in settings, or type in the coordinates.</string>
+    <string name="location_turned_off">Location is turned off on this phone. Turn it on in settings, or type in the coordinates.</string>
+    <string name="location_not_found">An accurate location couldn\u2019t be found. Try again outside with a clear view of the sky, or type in the coordinates.</string>
+    <string name="location_outside_coverage">Your location is outside the US and its territories.</string>
+    <string name="open_settings">Open settings</string>
+
     <string name="forecast">Forecast</string>
     <string name="forecast_detail">Include a forecast in the reply</string>
     <plurals name="days">

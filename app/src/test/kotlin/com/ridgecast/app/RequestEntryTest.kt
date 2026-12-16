@@ -1,9 +1,11 @@
 package com.ridgecast.app
 
+import com.ridgecast.app.location.LocationFix
 import com.ridgecast.app.request.FormField
 import com.ridgecast.app.request.FormView
 import com.ridgecast.app.request.Preview
 import com.ridgecast.app.request.RequestEntry
+import com.ridgecast.app.request.components.feetRoundedUp
 import com.ridgecast.app.request.components.isHidden
 import com.ridgecast.app.request.editTrackerName
 import com.ridgecast.app.request.phoneNumberToKeep
@@ -13,6 +15,7 @@ import com.ridgecast.app.request.toForm
 import com.ridgecast.app.request.toSaved
 import com.ridgecast.app.request.viewEntry
 import com.ridgecast.app.request.withFocus
+import com.ridgecast.app.request.withLocation
 import com.ridgecast.app.request.withOption
 import com.ridgecast.app.request.withoutCoordinates
 import com.ridgecast.app.send.DEFAULT_PHONE_NUMBER
@@ -100,6 +103,7 @@ class RequestEntryTest {
             trackerHours = "48",
             trackerName = "Camp ",
             phoneNumber = "503 555 0100",
+            located = LocationFix(45.37351, -121.69592, 12.5f, EVENING),
             left = setOf(FormField.TRACKER_NAME),
         )
         for (entry in listOf(RequestEntry(), full)) assertEquals(entry, savedEntry(entry.toSaved()::get))
@@ -143,6 +147,27 @@ class RequestEntryTest {
     fun `nothing can be sent until the time zone data is loaded, or if it fails`() {
         assertEquals(FormView(Preview.Loading), viewEntry(located, TimeZoneState.Loading, EVENING))
         assertEquals(FormView(Preview.Unavailable), viewEntry(located, TimeZoneState.Failed(IOException()), EVENING))
+    }
+
+    @Test
+    fun `the phone's location is sent as it was found, until the coordinates are changed`() {
+        val fix = LocationFix(45.37346, -121.69594, 12f, EVENING)
+        val found = RequestEntry(coordinates = "1").withLocation(fix)
+        assertEquals("RC1 45.3735 -121.6959 0000 0 1", message(found))
+        assertEquals(fix, found.phoneLocation)
+        assertNull(found.copy(coordinates = "45.3735, -121.6958").phoneLocation)
+        assertNull(found.withoutCoordinates().phoneLocation)
+    }
+
+    @Test
+    fun `a location outside coverage shows at once`() {
+        val abroad = RequestEntry().withLocation(LocationFix(51.0, 0.0, 12f, EVENING))
+        assertEquals(mapOf(FormField.COORDINATES to FormProblem.OutsideCoverage), view(abroad).problems)
+    }
+
+    @Test
+    fun `accuracy is rounded up to 10 feet`() {
+        assertEquals(listOf(10, 10, 20, 330), listOf(1f, 3.04f, 3.06f, 100f).map(::feetRoundedUp))
     }
 
     @Test

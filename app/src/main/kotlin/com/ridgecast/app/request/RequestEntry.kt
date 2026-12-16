@@ -1,5 +1,7 @@
 package com.ridgecast.app.request
 
+import com.ridgecast.app.location.LocationFix
+import com.ridgecast.app.location.coordinateText
 import com.ridgecast.app.send.DEFAULT_PHONE_NUMBER
 import com.ridgecast.app.timezone.TimeZoneState
 import com.ridgecast.core.name.MAX_TRACKER_NAME_LENGTH
@@ -26,6 +28,8 @@ enum class FormField { COORDINATES, TRACKER_HOURS, TRACKER_NAME, PHONE_NUMBER }
  */
 data class RequestEntry(
     val coordinates: String = "",
+    /** The last location found by the phone. [phoneLocation] is it while it is still in use. */
+    val located: LocationFix? = null,
     val forecast: Boolean = true,
     val forecastDays: Int = 1,
     /** Every option switched on, except NO_FORECAST, which is [forecast] switched off. */
@@ -39,6 +43,9 @@ data class RequestEntry(
     /** The boxes the user has been in and left, whose problems are shown from then on. */
     val left: Set<FormField> = emptySet(),
 ) {
+    /** The phone's location if that is what [coordinates] holds, and not something typed since. */
+    val phoneLocation: LocationFix? get() = located?.takeIf { coordinateText(it) == coordinates }
+
     val createsTracker: Boolean get() = choices.any { it.isTracker }
 
     /** Whether any forecast is sent, in the reply or daily, so the forecast options apply. */
@@ -56,6 +63,10 @@ fun RequestEntry.withFocus(field: FormField, focused: Boolean): RequestEntry = w
 
 /** Starts the coordinates over, so an empty box is not a problem until the user leaves it again. */
 fun RequestEntry.withoutCoordinates(): RequestEntry = copy(coordinates = "", left = left - FormField.COORDINATES)
+
+/** Fills in the phone's location. A problem with it shows at once, since nothing is left to type. */
+fun RequestEntry.withLocation(fix: LocationFix): RequestEntry =
+    copy(coordinates = coordinateText(fix), located = fix, left = left + FormField.COORDINATES)
 
 /** The form as it is checked and sent, without the choices that do nothing. */
 fun RequestEntry.toForm(): RequestForm = RequestForm(

@@ -21,7 +21,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             RidgeCastTheme {
                 val zones by timeZones.collectAsStateWithLifecycle()
-                RequestScreen(requestViewModel.entry, zones, requestViewModel::update)
+                RequestScreen(
+                    entry = requestViewModel.entry,
+                    search = requestViewModel.search,
+                    zones = zones,
+                    update = requestViewModel::update,
+                    onFindLocation = requestViewModel::findLocation,
+                    onStopSearch = requestViewModel::stopSearch,
+                )
             }
         }
     }

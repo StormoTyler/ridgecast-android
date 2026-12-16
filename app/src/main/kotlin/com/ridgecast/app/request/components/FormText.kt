@@ -1,10 +1,13 @@
 package com.ridgecast.app.request.components
 
+import android.text.format.DateUtils
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.ridgecast.app.R
+import com.ridgecast.app.location.LocationFix
 import com.ridgecast.app.request.RequestEntry
 import com.ridgecast.core.location.CoordinateProblem
 import com.ridgecast.core.location.CoordinateText
@@ -18,6 +21,7 @@ import com.ridgecast.core.request.MAX_TRACKER_HOURS
 import com.ridgecast.core.request.RequestOption
 import java.math.BigDecimal
 import kotlin.math.abs
+import kotlin.math.ceil
 
 @StringRes
 fun optionLabel(option: RequestOption): Int = when (option) {
@@ -43,7 +47,9 @@ fun problemText(problem: FormProblem, entry: RequestEntry): String = when (probl
     FormProblem.MissingCoordinates -> stringResource(R.string.coordinates_missing)
     FormProblem.OnlyOneCoordinate -> stringResource(R.string.coordinates_only_one)
     is FormProblem.InvalidCoordinates -> coordinateProblemText(problem.reason)
-    FormProblem.OutsideCoverage -> outsideCoverageText(entry.coordinates)
+    FormProblem.OutsideCoverage ->
+        if (entry.phoneLocation != null) stringResource(R.string.location_outside_coverage)
+        else outsideCoverageText(entry.coordinates)
     FormProblem.MissingTrackerHours, FormProblem.InvalidTrackerHours ->
         stringResource(R.string.tracker_hours_invalid, MAX_TRACKER_HOURS)
     is FormProblem.EndsBeforeDailyForecast ->
@@ -57,6 +63,19 @@ fun problemText(problem: FormProblem, entry: RequestEntry): String = when (probl
             else stringResource(R.string.tracker_name_character, reason.character)
     }
 }
+
+/** When the phone's location was found, and how exact it is, so the user can tell if it is good enough. */
+@Composable
+fun phoneLocationText(fix: LocationFix): String {
+    val context = LocalContext.current
+    val millis = fix.at.toEpochMilli()
+    val date = if (DateUtils.isToday(millis)) 0 else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_ALL
+    val time = DateUtils.formatDateTime(context, millis, DateUtils.FORMAT_SHOW_TIME or date)
+    return stringResource(R.string.location_found, time, feetRoundedUp(fix.accuracyMeters))
+}
+
+/** To the next 10 feet, so the location never seems more exact than it is. */
+internal fun feetRoundedUp(meters: Float): Int = ceil(meters / 0.3048 / 10).toInt() * 10
 
 /** What to tell the user about a phone number that cannot be sent to. */
 @Composable

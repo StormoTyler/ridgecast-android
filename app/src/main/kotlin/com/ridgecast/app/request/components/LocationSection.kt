@@ -17,6 +17,7 @@ import com.ridgecast.app.request.withFocus
 import com.ridgecast.app.request.withoutCoordinates
 import com.ridgecast.core.request.FormProblem
 
+/** The coordinates box, with when and how exactly they were found if they are the phone's location. */
 @Composable
 fun LocationSection(entry: RequestEntry, problem: FormProblem?, update: (RequestEntry.() -> RequestEntry) -> Unit) {
     val focus = remember { FocusRequester() }
@@ -28,7 +29,7 @@ fun LocationSection(entry: RequestEntry, problem: FormProblem?, update: (Request
         onChange = { update { copy(coordinates = it) } },
         onFocus = { update { withFocus(FormField.COORDINATES, it) } },
         problem = problem?.let { problemText(it, entry) },
-        hint = stringResource(R.string.coordinates_hint),
+        hint = entry.phoneLocation?.let { phoneLocationText(it) } ?: stringResource(R.string.coordinates_hint),
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
         trailingIcon = if (entry.coordinates.isEmpty()) null else {
             {

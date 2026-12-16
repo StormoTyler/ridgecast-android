@@ -1,8 +1,11 @@
 package com.ridgecast.app.request
 
+import com.ridgecast.app.location.LocationFix
 import com.ridgecast.core.request.RequestOption
+import java.time.Instant
 
 private const val COORDINATES = "coordinates"
+private const val LOCATED = "located"
 private const val FORECAST = "forecast"
 private const val FORECAST_DAYS = "forecastDays"
 private const val CHOICES = "choices"
@@ -18,6 +21,7 @@ private const val LEFT = "left"
  */
 fun RequestEntry.toSaved(): Map<String, Any> = mapOf(
     COORDINATES to coordinates,
+    LOCATED to numbersOf(located),
     FORECAST to forecast,
     FORECAST_DAYS to forecastDays,
     CHOICES to ArrayList(choices.map { it.name }),
@@ -36,6 +40,7 @@ fun RequestEntry.toSaved(): Map<String, Any> = mapOf(
 fun savedEntry(saved: (String) -> Any?): RequestEntry? {
     return RequestEntry(
         coordinates = saved(COORDINATES) as? String ?: return null,
+        located = (saved(LOCATED) as? DoubleArray ?: return null).let(::fixFrom),
         forecast = saved(FORECAST) as? Boolean ?: return null,
         forecastDays = saved(FORECAST_DAYS) as? Int ?: return null,
         choices = named(saved(CHOICES), RequestOption.entries) ?: return null,
@@ -44,6 +49,16 @@ fun savedEntry(saved: (String) -> Any?): RequestEntry? {
         phoneNumber = saved(PHONE_NUMBER) as? String ?: return null,
         left = named(saved(LEFT), FormField.entries) ?: return null,
     )
+}
+
+private fun numbersOf(fix: LocationFix?): DoubleArray =
+    if (fix == null) doubleArrayOf()
+    else doubleArrayOf(fix.latitude, fix.longitude, fix.accuracyMeters.toDouble(), fix.at.toEpochMilli().toDouble())
+
+private fun fixFrom(numbers: DoubleArray): LocationFix? {
+    if (numbers.size != 4) return null
+    val (latitude, longitude, accuracy, millis) = numbers
+    return LocationFix(latitude, longitude, accuracy.toFloat(), Instant.ofEpochMilli(millis.toLong()))
 }
 
 /** The values with the given names, or null if any name is unknown. */

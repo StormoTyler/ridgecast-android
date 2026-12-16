@@ -24,8 +24,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.ridgecast.app.R
+import com.ridgecast.app.location.LocationSearch
+import com.ridgecast.app.location.rememberLocationPermission
 import com.ridgecast.app.request.components.DestinationSection
 import com.ridgecast.app.request.components.ForecastSection
+import com.ridgecast.app.request.components.LocationFinder
 import com.ridgecast.app.request.components.LocationSection
 import com.ridgecast.app.request.components.MessagePreview
 import com.ridgecast.app.request.components.SwitchRow
@@ -43,7 +46,14 @@ private val SHORT_SCREEN = 480.dp
 
 /** The main screen: the request form, with the message it makes fixed at the bottom. */
 @Composable
-fun RequestScreen(entry: RequestEntry, zones: TimeZoneState, update: (RequestEntry.() -> RequestEntry) -> Unit) {
+fun RequestScreen(
+    entry: RequestEntry,
+    search: LocationSearch,
+    zones: TimeZoneState,
+    update: (RequestEntry.() -> RequestEntry) -> Unit,
+    onFindLocation: () -> Unit,
+    onStopSearch: () -> Unit,
+) {
     // a daily forecast depends on the time, which has moved on when the user comes back to the app
     var checkedAt by remember { mutableStateOf(Instant.now()) }
     LifecycleResumeEffect(Unit) {
@@ -76,6 +86,12 @@ fun RequestScreen(entry: RequestEntry, zones: TimeZoneState, update: (RequestEnt
         }
     }
 
+    val askAndFind = rememberLocationPermission(then = onFindLocation)
+    val find = {
+        focusManager.clearFocus()
+        askAndFind()
+    }
+
     // on a phone turned sideways, the message and the keyboard together would hide the box being typed in
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val coversForm = keyboardOpen && LocalWindowInfo.current.containerDpSize.height < SHORT_SCREEN
@@ -93,6 +109,7 @@ fun RequestScreen(entry: RequestEntry, zones: TimeZoneState, update: (RequestEnt
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             LocationSection(entry, view.problems[FormField.COORDINATES], update)
+            LocationFinder(search, onFind = find, onStop = onStopSearch)
             ForecastSection(entry, choose)
             TrackerSection(entry, view.problems, update, choose)
             SwitchRow(
