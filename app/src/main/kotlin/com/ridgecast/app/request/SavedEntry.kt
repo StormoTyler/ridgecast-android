@@ -8,6 +8,7 @@ private const val FORECAST_DAYS = "forecastDays"
 private const val CHOICES = "choices"
 private const val TRACKER_HOURS = "trackerHours"
 private const val TRACKER_NAME = "trackerName"
+private const val PHONE_NUMBER = "phoneNumber"
 private const val LEFT = "left"
 
 /**
@@ -22,6 +23,7 @@ fun RequestEntry.toSaved(): Map<String, Any> = mapOf(
     CHOICES to ArrayList(choices.map { it.name }),
     TRACKER_HOURS to trackerHours,
     TRACKER_NAME to trackerName,
+    PHONE_NUMBER to phoneNumber,
     // the box being typed in has been left by the time the app comes back
     LEFT to ArrayList((left + setOfNotNull(focused)).map { it.name }),
 )
@@ -39,6 +41,7 @@ fun savedEntry(saved: (String) -> Any?): RequestEntry? {
         choices = named(saved(CHOICES), RequestOption.entries) ?: return null,
         trackerHours = saved(TRACKER_HOURS) as? String ?: return null,
         trackerName = saved(TRACKER_NAME) as? String ?: return null,
+        phoneNumber = saved(PHONE_NUMBER) as? String ?: return null,
         left = named(saved(LEFT), FormField.entries) ?: return null,
     )
 }

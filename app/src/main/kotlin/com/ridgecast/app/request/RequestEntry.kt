@@ -1,9 +1,12 @@
 package com.ridgecast.app.request
 
+import com.ridgecast.app.send.DEFAULT_PHONE_NUMBER
 import com.ridgecast.app.timezone.TimeZoneState
 import com.ridgecast.core.name.MAX_TRACKER_NAME_LENGTH
 import com.ridgecast.core.name.normalizeTrackerName
 import com.ridgecast.core.name.trackerNameInput
+import com.ridgecast.core.phone.PhoneNumberText
+import com.ridgecast.core.phone.parsePhoneNumber
 import com.ridgecast.core.request.FormCheck
 import com.ridgecast.core.request.FormProblem
 import com.ridgecast.core.request.RequestForm
@@ -13,7 +16,7 @@ import com.ridgecast.core.request.encodeRequest
 import java.time.Instant
 
 /** The text boxes of the form. */
-enum class FormField { COORDINATES, TRACKER_HOURS, TRACKER_NAME }
+enum class FormField { COORDINATES, TRACKER_HOURS, TRACKER_NAME, PHONE_NUMBER }
 
 /**
  * Everything the user has entered or switched on the main screen.
@@ -29,6 +32,8 @@ data class RequestEntry(
     val choices: Set<RequestOption> = emptySet(),
     val trackerHours: String = "24",
     val trackerName: String = "",
+    /** Where the message is sent. It is not part of the request. */
+    val phoneNumber: String = DEFAULT_PHONE_NUMBER,
     /** The box being typed in, if any. */
     val focused: FormField? = null,
     /** The boxes the user has been in and left, whose problems are shown from then on. */
@@ -75,6 +80,22 @@ sealed interface Preview {
 }
 
 data class FormView(val preview: Preview, val problems: Map<FormField, FormProblem> = emptyMap())
+
+/** The problem to show with the phone number, which like any other waits until the user leaves the box. */
+fun shownPhoneProblem(entry: RequestEntry): PhoneNumberText? =
+    parsePhoneNumber(entry.phoneNumber).takeIf { it !is PhoneNumberText.Valid && FormField.PHONE_NUMBER in entry.left }
+
+/**
+ * The phone number to keep for the next start after a change, or null if there is nothing to keep.
+ *
+ * A number still being typed is not kept, since the start of a long number can be a valid short one.
+ */
+fun phoneNumberToKeep(before: RequestEntry, after: RequestEntry): String? {
+    val typing = after.focused == FormField.PHONE_NUMBER
+    val changed = before.phoneNumber != after.phoneNumber || before.focused == FormField.PHONE_NUMBER
+    val valid = parsePhoneNumber(after.phoneNumber) is PhoneNumberText.Valid
+    return after.phoneNumber.takeIf { !typing && changed && valid }
+}
 
 /** The preview of the entry at [now], and the problems to mark its boxes with and explain in place of the message. */
 fun viewEntry(entry: RequestEntry, zones: TimeZoneState, now: Instant): FormView = when (zones) {

@@ -5,7 +5,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,15 +35,18 @@ import com.ridgecast.app.R
 import com.ridgecast.app.request.FormView
 import com.ridgecast.app.request.Preview
 import com.ridgecast.app.request.RequestEntry
-import com.ridgecast.core.request.FormProblem
+import com.ridgecast.app.request.shownPhoneProblem
+import com.ridgecast.core.phone.PhoneNumberText
+import com.ridgecast.core.phone.parsePhoneNumber
 
 /**
  * The message exactly as it will be copied or sent, or the problems that keep it from being made.
  *
- * [onCopy] can only be tapped while there is a message.
+ * [onCopy] can only be tapped while there is a message, and [onOpen] while there is also a number to
+ * send it to.
  */
 @Composable
-fun MessagePreview(view: FormView, entry: RequestEntry, onCopy: () -> Unit) {
+fun MessagePreview(view: FormView, entry: RequestEntry, onCopy: () -> Unit, onOpen: () -> Unit) {
     val focusManager = LocalFocusManager.current
     Surface(
         tonalElevation = 3.dp,
@@ -62,34 +66,47 @@ fun MessagePreview(view: FormView, entry: RequestEntry, onCopy: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            val ready = view.preview is Preview.Message
+            val hasNumber = parsePhoneNumber(entry.phoneNumber) is PhoneNumberText.Valid
+            // a FlowRow moves the buttons to more lines when large text makes them too wide for one
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(stringResource(R.string.message), style = MaterialTheme.typography.labelMedium)
-                Button(onClick = onCopy, enabled = view.preview is Preview.Message) { Text(stringResource(R.string.copy)) }
+                Text(
+                    stringResource(R.string.message),
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedButton(onClick = onCopy, enabled = ready) { Text(stringResource(R.string.copy)) }
+                Button(onClick = onOpen, enabled = ready && hasNumber) { Text(stringResource(R.string.open_in_messages)) }
             }
             when (val preview = view.preview) {
                 is Preview.Message ->
                     Text(preview.text, style = MaterialTheme.typography.bodyLarge, fontFamily = FontFamily.Monospace)
-                Preview.Incomplete -> Problems(view.problems.values, entry)
+                Preview.Incomplete -> Unit
                 Preview.Loading -> Text(stringResource(R.string.preview_loading))
                 Preview.Unavailable ->
                     Text(stringResource(R.string.preview_unavailable), color = MaterialTheme.colorScheme.error)
             }
+            Problems(
+                view.problems.values.map { problemText(it, entry) } +
+                    listOfNotNull(shownPhoneProblem(entry)?.let { phoneProblemText(it) }),
+            )
         }
     }
 }
 
 /** Scrolls when tall, since with large text several problems could cover the boxes to fix. */
 @Composable
-private fun Problems(problems: Collection<FormProblem>, entry: RequestEntry) {
+private fun Problems(problems: List<String>) {
+    if (problems.isEmpty()) return
     val maxHeight = LocalWindowInfo.current.containerDpSize.height / 4
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier.heightIn(max = maxHeight).verticalScroll(rememberScrollState()),
     ) {
-        for (problem in problems) Text(problemText(problem, entry), color = MaterialTheme.colorScheme.error)
+        for (problem in problems) Text(problem, color = MaterialTheme.colorScheme.error)
     }
 }

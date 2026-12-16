@@ -61,8 +61,18 @@
     <string name="snow_level">Snow level</string>
     <string name="wind_gust">Wind gust</string>
 
+    <string name="phone_number">Send to</string>
+    <string name="phone_number_hint">The RidgeCast server\u2019s number. Change it to use another server.</string>
+    <string name="phone_number_reset">Reset</string>
+    <string name="phone_number_missing">Enter a phone number to send to.</string>
+    <string name="phone_number_character">\u201c%1$s\u201d can\u2019t be used in a phone number. Use only numbers, spaces and + - . ( )</string>
+    <string name="phone_number_hidden_character">The phone number has a hidden character. Delete the number and type it in instead.</string>
+    <string name="phone_number_invalid">Check the phone number. A US number has 10 digits. For any other, start with + and the country code.</string>
+
     <string name="message">Message</string>
     <string name="copy">Copy</string>
+    <string name="open_in_messages">Open in Messages</string>
+    <string name="no_messaging_app">No messaging app was found. Use Copy instead.</string>
     <string name="copied">Message copied</string>
     <string name="preview_loading">Loading location data\u2026</string>
     <string name="preview_unavailable">The app\u2019s location data can\u2019t be read, so it can\u2019t make a request. Restart the app, or reinstall it if this keeps happening.</string>

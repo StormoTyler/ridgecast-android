@@ -24,13 +24,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.ridgecast.app.R
+import com.ridgecast.app.request.components.DestinationSection
 import com.ridgecast.app.request.components.ForecastSection
 import com.ridgecast.app.request.components.LocationSection
 import com.ridgecast.app.request.components.MessagePreview
 import com.ridgecast.app.request.components.SwitchRow
 import com.ridgecast.app.request.components.TrackerSection
 import com.ridgecast.app.send.copyMessage
+import com.ridgecast.app.send.openInMessages
 import com.ridgecast.app.timezone.TimeZoneState
+import com.ridgecast.core.phone.PhoneNumberText
+import com.ridgecast.core.phone.parsePhoneNumber
 import com.ridgecast.core.request.RequestOption
 import java.time.Instant
 
@@ -57,12 +61,19 @@ fun RequestScreen(entry: RequestEntry, zones: TimeZoneState, update: (RequestEnt
 
     // the time has moved on since the preview was made, so the form is checked again
     val context = LocalContext.current
-    val copy = {
+    val withMessage: ((String) -> Unit) -> Unit = { use ->
         focusManager.clearFocus()
         val now = Instant.now()
         checkedAt = now
         val preview = viewEntry(entry, zones, now).preview
-        if (preview is Preview.Message) copyMessage(context, preview.text)
+        if (preview is Preview.Message) use(preview.text)
+    }
+    val copy = { withMessage { copyMessage(context, it) } }
+    val open = {
+        withMessage { message ->
+            val phone = parsePhoneNumber(entry.phoneNumber)
+            if (phone is PhoneNumberText.Valid) openInMessages(context, phone.number, message)
+        }
     }
 
     // on a phone turned sideways, the message and the keyboard together would hide the box being typed in
@@ -71,7 +82,7 @@ fun RequestScreen(entry: RequestEntry, zones: TimeZoneState, update: (RequestEnt
 
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
-        bottomBar = { if (!coversForm) MessagePreview(view, entry, onCopy = copy) },
+        bottomBar = { if (!coversForm) MessagePreview(view, entry, onCopy = copy, onOpen = open) },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -90,6 +101,7 @@ fun RequestScreen(entry: RequestEntry, zones: TimeZoneState, update: (RequestEnt
                 checked = RequestOption.BRIEF in entry.choices,
                 onChange = { on -> choose { withOption(RequestOption.BRIEF, on) } },
             )
+            DestinationSection(entry, shownPhoneProblem(entry), update, choose)
         }
     }
 }

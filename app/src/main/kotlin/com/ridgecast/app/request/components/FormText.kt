@@ -11,6 +11,7 @@ import com.ridgecast.core.location.CoordinateText
 import com.ridgecast.core.location.parseCoordinateText
 import com.ridgecast.core.name.MAX_TRACKER_NAME_LENGTH
 import com.ridgecast.core.name.TrackerNameProblem
+import com.ridgecast.core.phone.PhoneNumberText
 import com.ridgecast.core.request.FormProblem
 import com.ridgecast.core.request.MAX_FORECAST_DAYS
 import com.ridgecast.core.request.MAX_TRACKER_HOURS
@@ -55,6 +56,16 @@ fun problemText(problem: FormProblem, entry: RequestEntry): String = when (probl
             if (isHidden(reason.character)) stringResource(R.string.tracker_name_hidden_character)
             else stringResource(R.string.tracker_name_character, reason.character)
     }
+}
+
+/** What to tell the user about a phone number that cannot be sent to. */
+@Composable
+fun phoneProblemText(problem: PhoneNumberText): String = when (problem) {
+    PhoneNumberText.Empty -> stringResource(R.string.phone_number_missing)
+    is PhoneNumberText.InvalidCharacter ->
+        if (isHidden(problem.character)) stringResource(R.string.phone_number_hidden_character)
+        else stringResource(R.string.phone_number_character, problem.character)
+    PhoneNumberText.InvalidNumber, is PhoneNumberText.Valid -> stringResource(R.string.phone_number_invalid)
 }
 
 @Composable

@@ -6,14 +6,19 @@ import com.ridgecast.app.request.Preview
 import com.ridgecast.app.request.RequestEntry
 import com.ridgecast.app.request.components.isHidden
 import com.ridgecast.app.request.editTrackerName
+import com.ridgecast.app.request.phoneNumberToKeep
 import com.ridgecast.app.request.savedEntry
+import com.ridgecast.app.request.shownPhoneProblem
 import com.ridgecast.app.request.toForm
 import com.ridgecast.app.request.toSaved
 import com.ridgecast.app.request.viewEntry
 import com.ridgecast.app.request.withFocus
 import com.ridgecast.app.request.withOption
 import com.ridgecast.app.request.withoutCoordinates
+import com.ridgecast.app.send.DEFAULT_PHONE_NUMBER
 import com.ridgecast.app.timezone.TimeZoneState
+import com.ridgecast.core.phone.PhoneNumberText
+import com.ridgecast.core.phone.parsePhoneNumber
 import com.ridgecast.core.request.FormProblem
 import com.ridgecast.core.request.RequestOption
 import com.ridgecast.core.timezone.parseTimeZoneData
@@ -94,6 +99,7 @@ class RequestEntryTest {
             choices = RequestOption.entries.toSet() - RequestOption.NO_FORECAST,
             trackerHours = "48",
             trackerName = "Camp ",
+            phoneNumber = "503 555 0100",
             left = setOf(FormField.TRACKER_NAME),
         )
         for (entry in listOf(RequestEntry(), full)) assertEquals(entry, savedEntry(entry.toSaved()::get))
@@ -137,6 +143,33 @@ class RequestEntryTest {
     fun `nothing can be sent until the time zone data is loaded, or if it fails`() {
         assertEquals(FormView(Preview.Loading), viewEntry(located, TimeZoneState.Loading, EVENING))
         assertEquals(FormView(Preview.Unavailable), viewEntry(located, TimeZoneState.Failed(IOException()), EVENING))
+    }
+
+    @Test
+    fun `the default number can be sent to`() {
+        assertEquals(PhoneNumberText.Valid("+18886880230"), parsePhoneNumber(RequestEntry().phoneNumber))
+    }
+
+    @Test
+    fun `a wrong phone number shows after its box is left, and does not stop the message being copied`() {
+        val typing = located.withFocus(FormField.PHONE_NUMBER, true).copy(phoneNumber = "888")
+        assertNull(shownPhoneProblem(typing))
+        val left = typing.withFocus(FormField.PHONE_NUMBER, false)
+        assertEquals(PhoneNumberText.InvalidNumber, shownPhoneProblem(left))
+        assertEquals(FormView(Preview.Message("RC1 45.3735 -121.6959 0000 0 1")), view(left))
+        assertNull(shownPhoneProblem(left.copy(phoneNumber = "503 555 0100")))
+    }
+
+    @Test
+    fun `a phone number is kept once the user is done with it, if it is valid`() {
+        val typing = located.withFocus(FormField.PHONE_NUMBER, true).copy(phoneNumber = "+44 20 7946 0958")
+        assertNull(phoneNumberToKeep(located, typing))
+        assertEquals("+44 20 7946 0958", phoneNumberToKeep(typing, typing.withFocus(FormField.PHONE_NUMBER, false)))
+        val wrong = typing.copy(phoneNumber = "888")
+        assertNull(phoneNumberToKeep(wrong, wrong.withFocus(FormField.PHONE_NUMBER, false)))
+        // the Reset button, with the box not in use
+        assertEquals(DEFAULT_PHONE_NUMBER, phoneNumberToKeep(located.copy(phoneNumber = "503 555 0100"), located))
+        assertNull(phoneNumberToKeep(located, located.copy(coordinates = "")))
     }
 
     @Test
