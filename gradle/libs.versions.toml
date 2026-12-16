@@ -5,6 +5,7 @@ composeBom = "2026.11.01"
 activityCompose = "1.13.0"
 coreKtx = "1.19.1"
 lifecycle = "2.10.0"
+locationButton = "1.0.0-alpha01"
 junit = "6.1.3"
 kotlinxSerialization = "1.13.0"
 kotlinxCoroutines = "1.11.0"
@@ -13,6 +14,7 @@ kotlinxCoroutines = "1.11.0"
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-locationbutton-compose = { module = "androidx.core.locationbutton:locationbutton-compose", version.ref = "locationButton" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }

@@ -44,6 +44,9 @@
     <string name="location_no_gps">This device has no GPS, so type in the coordinates instead.</string>
     <string name="location_not_allowed">RidgeCast isn\u2019t allowed to use your location. Allow it in settings, or type in the coordinates.</string>
     <string name="location_only_approximate">RidgeCast needs your precise location, since an approximate one can be miles off. Allow it in settings, or type in the coordinates.</string>
+    <string name="location_button_refused">RidgeCast wasn\u2019t allowed to use your location. Tap the button again to allow it, or type in the coordinates.</string>
+    <string name="location_button_failed">Android\u2019s location button didn\u2019t load. Try again, or type in the coordinates.</string>
+    <string name="try_again">Try again</string>
     <string name="location_turned_off">Location is turned off on this phone. Turn it on in settings, or type in the coordinates.</string>
     <string name="location_not_found">An accurate location couldn\u2019t be found. Try again outside with a clear view of the sky, or type in the coordinates.</string>
     <string name="location_outside_coverage">Your location is outside the US and its territories.</string>

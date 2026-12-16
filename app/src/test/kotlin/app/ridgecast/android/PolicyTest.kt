@@ -67,7 +67,7 @@ class PolicyTest {
     }
 
     @Test
-    fun `the About page links to the source code, its sources, the donation page and the map data licenses`() {
+    fun `the About page links to the source code, its sources, the tip page and the map data licenses`() {
         val blocks = parseMarkdown(File(System.getProperty("ridgecast.about"), "about.md").readText())
         val links = blocks.flatMap { it.spans }.mapNotNull { it.url }
         assertEquals(

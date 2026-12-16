@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- From Android 17, only Android's own location button can give the precise location. Earlier
+         versions ignore the flag and ask for the permission as usual. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_LOCATION"
+        android:usesPermissionFlags="onlyForLocationButton"
+        tools:targetApi="37" />
+    <uses-permission android:name="android.permission.USE_LOCATION_BUTTON" />
 
     <!-- coordinates can be typed in, so a device without GPS can still use the app -->
     <uses-feature android:name="android.hardware.location" android:required="false" />

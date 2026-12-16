@@ -12,7 +12,7 @@ We only collect what you send us in a request, plus what we need to answer it:
 
 - **Your phone number.** We use it to reply to you and to send your trackers' messages. It's the only thing that identifies you. We don't ask for your name, email address, or any account details.
 
-- **The location in your request.** These are the coordinates you chose for the request. They aren't necessarily where you are, and we don't track your device's location. If you tap "Use my location", this app uses your phone's GPS to fill in the coordinates. The app builds the request on your phone and sends nothing to us; we only receive what you text.
+- **The location in your request.** These are the coordinates you chose for the request. They aren't necessarily where you are, and we don't track your device's location. If you tap the location button, this app uses your phone's GPS to fill in the coordinates. The app builds the request on your phone and sends nothing to us; we only receive what you text.
 
 - **Your request settings.** These include the forecast options you picked, the tracker name you entered, how long the tracker lasts, and when you sent the request.
 

@@ -36,7 +36,7 @@ APP_WORDING = {
         (
             "The request page on this site builds the request in your browser and sends nothing to us; "
             "we only receive what you text.",
-            'If you tap "Use my location", this app uses your phone\'s GPS to fill in the coordinates. '
+            "If you tap the location button, this app uses your phone's GPS to fill in the coordinates. "
             "The app builds the request on your phone and sends nothing to us; we only receive what you text.",
         ),
         (

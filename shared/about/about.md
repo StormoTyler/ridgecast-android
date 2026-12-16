@@ -10,7 +10,7 @@ RidgeCast is not affiliated with or endorsed by the NWS or NAC.
 
 ## How you can support RidgeCast
 
-If you like RidgeCast and want to support its development, consider donating at [ko-fi.com/tylerstormo](https://ko-fi.com/tylerstormo).
+If you like RidgeCast and want to support its development, you can leave a tip at [ko-fi.com/tylerstormo](https://ko-fi.com/tylerstormo)
 
 ## Map data
 

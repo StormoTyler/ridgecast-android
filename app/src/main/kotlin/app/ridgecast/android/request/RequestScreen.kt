@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.ridgecast.android.R
 import app.ridgecast.android.location.LocationSearch
-import app.ridgecast.android.location.rememberLocationPermission
 import app.ridgecast.android.navigation.AppHeader
 import app.ridgecast.android.request.components.DestinationSection
 import app.ridgecast.android.request.components.ForecastSection
@@ -89,10 +88,9 @@ fun RequestScreen(
         }
     }
 
-    val askAndFind = rememberLocationPermission(then = onFindLocation)
     val find = {
         focusManager.clearFocus()
-        askAndFind()
+        onFindLocation()
     }
 
     // on a phone turned sideways, the message and the keyboard together would hide the box being typed in
