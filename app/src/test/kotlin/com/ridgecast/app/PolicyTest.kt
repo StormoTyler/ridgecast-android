@@ -67,6 +67,25 @@ class PolicyTest {
     }
 
     @Test
+    fun `the About page links to the source code, its sources, the donation page and the map data licenses`() {
+        val blocks = parseMarkdown(File(System.getProperty("ridgecast.about"), "about.md").readText())
+        val links = blocks.flatMap { it.spans }.mapNotNull { it.url }
+        assertEquals(
+            listOf(
+                "https://github.com/StormoTyler/ridgecast-server",
+                "https://www.weather.gov/",
+                "https://avalanche.org/",
+                "https://ko-fi.com/tylerstormo",
+                "https://github.com/evansiroky/timezone-boundary-builder",
+                "https://opendatacommons.org/licenses/odbl/1-0/",
+                "https://www.openstreetmap.org/copyright",
+            ),
+            links,
+        )
+        assertTrue(blocks.flatMap { it.spans }.none { span -> span.text.any { it in "*[]#>" } })
+    }
+
+    @Test
     fun `each kind of block and span is read`() {
         assertEquals(
             listOf(

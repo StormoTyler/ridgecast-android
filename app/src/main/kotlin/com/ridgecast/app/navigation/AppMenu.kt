@@ -23,33 +23,38 @@ import androidx.compose.ui.semantics.semantics
 import com.ridgecast.app.R
 import com.ridgecast.app.content.Policy
 
-/** The app's name and menu. It scrolls with the form, so it takes no room while typing. */
+/**
+ * The app's name and menu, which calls [onOpen] with the address of a page.
+ *
+ * It scrolls with the form, so it takes no room while typing.
+ */
 @Composable
-fun AppHeader(onOpenPolicy: (Policy) -> Unit) {
+fun AppHeader(onOpen: (String) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text(
             stringResource(R.string.app_name),
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        AppMenu(onOpenPolicy)
+        AppMenu(onOpen)
     }
 }
 
 @Composable
-private fun AppMenu(onOpenPolicy: (Policy) -> Unit) {
+private fun AppMenu(onOpen: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
             Icon(painterResource(R.drawable.ic_more), stringResource(R.string.menu))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            for (policy in Policy.entries) {
+            val pages = Policy.entries.map { it.title to it.url } + (R.string.about to ABOUT)
+            for ((title, address) in pages) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(policy.title)) },
+                    text = { Text(stringResource(title)) },
                     onClick = {
                         open = false
-                        onOpenPolicy(policy)
+                        onOpen(address)
                     },
                 )
             }

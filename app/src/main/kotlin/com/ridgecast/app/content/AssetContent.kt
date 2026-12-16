@@ -10,8 +10,16 @@ enum class Policy(val fileName: String, val url: String, @StringRes val title: I
     PRIVACY("privacy.md", "https://ridgecast.app/privacy", R.string.privacy_policy),
 }
 
-fun readPolicy(context: Context, policy: Policy): String =
-    context.assets.open(policy.fileName).bufferedReader().use { it.readText() }
+fun readPolicy(context: Context, policy: Policy): String = readAsset(context, policy.fileName)
+
+/** The About page from shared/about, with the app's version at the end. */
+fun readAbout(context: Context): String {
+    val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    return readAsset(context, "about.md") + "\n" + context.getString(R.string.version, version)
+}
+
+private fun readAsset(context: Context, fileName: String): String =
+    context.assets.open(fileName).bufferedReader().use { it.readText() }
 
 /** The policy's "Effective" line, which changes whenever users must agree to it again. */
 fun effectiveLine(policyText: String): String =

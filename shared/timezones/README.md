@@ -40,4 +40,4 @@ It is derived from [OpenStreetMap](https://www.openstreetmap.org/copyright) data
 © OpenStreetMap contributors.
 
 `us-timezones.json` is a derived database and is also made available under the ODbL 1.0. The apps
-show this attribution on their links page.
+show this attribution on their About page, `shared/about/about.md`.

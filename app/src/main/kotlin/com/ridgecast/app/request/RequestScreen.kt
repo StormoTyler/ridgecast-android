@@ -111,7 +111,7 @@ fun RequestScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            AppHeader(onOpenPolicy = { onLink(it.url) })
+            AppHeader(onOpen = onLink)
             LocationSection(entry, view.problems[FormField.COORDINATES], update)
             LocationFinder(search, onFind = find, onStop = onStopSearch)
             ForecastSection(entry, choose)

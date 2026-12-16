@@ -10,19 +10,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ridgecast.app.R
 
-/** The full text of a policy. */
+/** A page of Markdown text, such as a policy, with a button that goes back. */
 @Composable
-fun PolicyScreen(policy: Policy, onLink: (String) -> Unit, onBack: () -> Unit) {
-    val context = LocalContext.current
-    val text = remember(policy) { readPolicy(context, policy) }
+fun TextScreen(text: String, onLink: (String) -> Unit, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     Scaffold { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {

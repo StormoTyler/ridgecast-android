@@ -20,10 +20,15 @@ import com.ridgecast.app.consent.loadAgreedVersions
 import com.ridgecast.app.consent.policiesToAgreeTo
 import com.ridgecast.app.consent.saveAgreedVersions
 import com.ridgecast.app.content.Policy
-import com.ridgecast.app.content.PolicyScreen
+import com.ridgecast.app.content.TextScreen
+import com.ridgecast.app.content.readAbout
+import com.ridgecast.app.content.readPolicy
+
+/** The address of the About page inside the app. The policies have their web addresses. */
+const val ABOUT = "about"
 
 /**
- * Shows the policy being read, or else the agreement until the user agrees, or else [main], which is
+ * Shows the page being read, or else the agreement until the user agrees, or else [main], which is
  * given a function that opens a link.
  */
 @Composable
@@ -34,13 +39,17 @@ fun AppScreens(main: @Composable (onLink: (String) -> Unit) -> Unit) {
     val toAgreeTo = policiesToAgreeTo(current, agreed)
 
     var reading by rememberSaveable { mutableStateOf<String?>(null) }
-    val policy = reading?.let(::policyAt)
-    val onLink: (String) -> Unit = { url -> if (policyAt(url) != null) reading = url else openLink(context, url) }
+    val page = remember(reading) { reading?.let { readPage(context, it) } }
+    val onLink: (String) -> Unit = { url ->
+        if (url == ABOUT || policyAt(url) != null) reading = url else openLink(context, url)
+    }
 
     // keeps where each screen was scrolled to while another one is shown
     val screens = rememberSaveableStateHolder()
     when {
-        policy != null -> PolicyScreen(policy, onLink, onBack = { reading = null })
+        page != null -> screens.SaveableStateProvider("page $reading") {
+            TextScreen(page, onLink, onBack = { reading = null })
+        }
         toAgreeTo.isNotEmpty() -> screens.SaveableStateProvider("consent") {
             ConsentScreen(toAgreeTo, isUpdate = agreed.isNotEmpty(), onLink) {
                 saveAgreedVersions(context, current)
@@ -50,6 +59,10 @@ fun AppScreens(main: @Composable (onLink: (String) -> Unit) -> Unit) {
         else -> screens.SaveableStateProvider("main") { main(onLink) }
     }
 }
+
+/** The text of a page in the app, or null if there is none at [address]. */
+private fun readPage(context: Context, address: String): String? =
+    if (address == ABOUT) readAbout(context) else policyAt(address)?.let { readPolicy(context, it) }
 
 /** The bundled policy for a link to its web address, so it opens in the app without a connection. */
 private fun policyAt(url: String): Policy? = Policy.entries.find { it.url == url }
