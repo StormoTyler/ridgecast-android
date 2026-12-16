@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.ridgecast.app"
+    namespace = "app.ridgecast.android"
     // Compose 1.13 requires compiling against 37.1 or later
     compileSdk {
         version = release(37) {
@@ -13,7 +13,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ridgecast.app"
+        applicationId = "app.ridgecast.android"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
