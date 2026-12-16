@@ -27,7 +27,10 @@ enum class RequestOption(val bitIndex: Int, val fieldName: String, val isTracker
     val mask: Int get() = 1 shl bitIndex
 
     companion object {
-        /** The forecast properties that [NO_FORECAST] makes meaningless. */
+        /**
+         * The optional fields of a forecast. They apply to the forecast in the reply and to daily
+         * forecasts, so they only do nothing with [NO_FORECAST] on and [DAILY_FORECAST] off.
+         */
         val forecastProperties: Set<RequestOption> = setOf(
             ELEVATION, WET_BULB_GLOBE_TEMPERATURE, HEAT_RISK, RELATIVE_HUMIDITY, VISIBILITY,
             CEILING_HEIGHT, PRESSURE, SNOW_LEVEL, WIND_GUST,

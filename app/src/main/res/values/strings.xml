@@ -1,4 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- the limits in these strings are always more than one, so PluralsCandidate does not apply -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <string name="app_name">RidgeCast</string>
+
+    <string name="coordinates">Coordinates</string>
+    <string name="coordinates_clear">Clear coordinates</string>
+    <string name="coordinates_hint">Latitude, longitude. Example: 45.3735, -121.6959</string>
+    <string name="coordinates_missing">Enter a latitude and longitude, such as 45.3735, -121.6959.</string>
+    <string name="coordinates_only_one">Enter both a latitude and a longitude.</string>
+    <string name="coordinates_character">\u201c%1$s\u201d can\u2019t be used in coordinates. Use only numbers, commas, periods, minus signs and spaces.</string>
+    <string name="coordinates_pair">Enter one latitude and one longitude, using a period for decimals.</string>
+    <string name="coordinates_space_after_minus">Remove the space after the minus sign.</string>
+    <string name="coordinates_misplaced_minus">A minus sign can only go at the start of a number. Separate the two numbers with a comma or space.</string>
+    <string name="coordinates_incomplete">One of the coordinates is incomplete. Check for a missing digit or an extra period.</string>
+    <string name="coordinates_hidden_character">The coordinates have a hidden character. Delete them and type them in instead.</string>
+    <string name="outside_coverage">This is outside the US and its territories. Check for a missing minus sign or swapped numbers.</string>
+    <string name="outside_coverage_read_as">Latitude %1$s, longitude %2$s is outside the US and its territories. Check for a missing minus sign or swapped numbers.</string>
+
+    <string name="forecast">Forecast</string>
+    <string name="forecast_detail">Include a forecast in the reply</string>
+    <plurals name="days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="forecast_days_invalid">Choose from 1 to %1$d days.</string>
+    <string name="forecast_options">Forecast options</string>
+    <string name="forecast_options_on">Forecast options (%1$d on)</string>
+    <string name="show">Show</string>
+    <string name="hide">Hide</string>
+
+    <string name="tracker">Tracker</string>
+    <string name="tracker_hours">Hours</string>
+    <string name="tracker_hours_hint">How long to track, up to %1$d hours</string>
+    <string name="tracker_hours_invalid">Enter a whole number of tracker hours from 1 to %1$d.</string>
+    <plurals name="ends_before_daily_forecast">
+        <item quantity="one">The tracker is too short for a daily forecast. The next one needs at least %1$d hour.</item>
+        <item quantity="other">The tracker is too short for a daily forecast. The next one needs at least %1$d hours.</item>
+    </plurals>
+    <string name="tracker_name">Name (required)</string>
+    <string name="tracker_name_hint">Shown in the tracker\u2019s messages, up to %1$d characters</string>
+    <string name="tracker_name_missing">Enter a name for the tracker.</string>
+    <string name="tracker_name_too_long">Use at most %1$d characters in the tracker name.</string>
+    <string name="tracker_name_hidden_character">The tracker name has a hidden character. Delete the name and type it in instead.</string>
+    <string name="tracker_name_character">\u201c%1$s\u201d can\u2019t be used in a tracker name. Use only letters, numbers, spaces and - \' . # &amp; ( ) /</string>
+
+    <string name="brief">Brief messages</string>
+    <string name="brief_detail">Shorter replies and tracker messages</string>
+
+    <string name="track_alerts">NWS alerts</string>
+    <string name="track_avy">Avalanche danger</string>
+    <string name="daily_forecast">Daily forecast at 6 AM</string>
+    <string name="no_forecast">No forecast</string>
+    <string name="elevation">Elevation</string>
+    <string name="wet_bulb_globe_temperature">Wet bulb globe temperature</string>
+    <string name="heat_risk">Heat risk</string>
+    <string name="relative_humidity">Relative humidity</string>
+    <string name="visibility">Visibility</string>
+    <string name="ceiling_height">Ceiling height</string>
+    <string name="pressure">Pressure</string>
+    <string name="snow_level">Snow level</string>
+    <string name="wind_gust">Wind gust</string>
+
+    <string name="message">Message</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Message copied</string>
+    <string name="preview_loading">Loading location data\u2026</string>
+    <string name="preview_unavailable">The app\u2019s location data can\u2019t be read, so it can\u2019t make a request. Restart the app, or reinstall it if this keeps happening.</string>
 </resources>
