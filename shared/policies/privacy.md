@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective November 9, 2026
+Effective December 16, 2026
 
 This policy explains what information RidgeCast collects when you use its text message service, how that information is used, and what choices you have. RidgeCast is operated by Tyler Stormo ("we", "us").
 
@@ -36,7 +36,7 @@ We share information only with the services needed to run RidgeCast:
 
 - **Our SMS provider** (Telnyx) and mobile carriers, to send and receive your text messages. They receive your phone number and the content of the messages.
 
-- **The National Weather Service**, which receives the coordinates in your request so it can return the forecast for that location. We never send it your phone number. We get avalanche forecasts from the National Avalanche Center without sending it your location or phone number.
+- **The National Weather Service**, which receives the coordinates in your request so it can return the forecast for that location. We never send it your phone number.
 
 - **Our hosting and database providers**, which store the data described above on our behalf.
 
@@ -53,8 +53,6 @@ We keep a request's location, settings, and tracker information while the tracke
 ## Your choices
 
 - Reply **STOP** to stop all messages, including tracker messages and daily forecasts. Reply **START** to receive messages again, then send a new request to start a tracker.
-
-- Email [support@ridgecast.app](mailto:support@ridgecast.app) from anywhere to ask what we have stored for your phone number.
 
 ## Security
 

@@ -24,26 +24,23 @@ FOLDER = Path(__file__).resolve().parent.parent / "policies"
 # change to one of these sentences on the website stops the script until this is updated.
 APP_WORDING = {
     "terms": [
-        ("(sms:+18886880230), and this website.", "(sms:+18886880230), and this app."),
-        (f"The [request page]({SITE}/request) writes the request for you.", "This app writes the request for you."),
+        ("(sms:+18886880230), the RidgeCast app, and this website.", "(sms:+18886880230), and this app."),
         (
-            "we'll update them on this page and change the effective date above.",
-            "we'll update them in this app and at ridgecast.app/terms, and change the effective date above.",
+            f"The RidgeCast app or the [request page]({SITE}/request) writes the request for you.",
+            "This app writes the request for you.",
         ),
+        ("we'll update them in the app and on this page,", "we'll update them in this app and at ridgecast.app/terms,"),
     ],
     "privacy": [
-        ("This policy covers the RidgeCast service", "This policy covers this app and the RidgeCast service"),
+        ("This policy covers the RidgeCast app and", "This policy covers this app and"),
+        ("If you tap the location button in the app, it uses", "If you tap the location button, this app uses"),
         (
-            "The request page on this site builds the request in your browser and sends nothing to us; "
-            "we only receive what you text.",
-            "If you tap the location button, this app uses your phone's GPS to fill in the coordinates. "
-            "The app builds the request on your phone and sends nothing to us; we only receive what you text.",
+            "The app builds the request on your phone, and the request page on this site builds it in your "
+            "browser. Neither sends anything to us;",
+            "The app builds the request on your phone and sends nothing to us;",
         ),
-        (
-            "we'll update it on this page and change the effective date above.",
-            "we'll update it in this app and at ridgecast.app/privacy, and change the effective date above.",
-        ),
-        ("we'll post it here before it takes effect.", "we'll post it at ridgecast.app/privacy before it takes effect."),
+        ("we'll update it in the app and on this page,", "we'll update it in this app and at ridgecast.app/privacy,"),
+        ("we'll post it on this page before it takes effect.", "we'll post it at ridgecast.app/privacy before it takes effect."),
     ],
 }
 

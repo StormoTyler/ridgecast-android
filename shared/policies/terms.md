@@ -1,6 +1,6 @@
 # Terms
 
-Effective November 9, 2026
+Effective December 16, 2026
 
 These terms cover the RidgeCast text message service operated by Tyler Stormo ("we", "us") at [+1 (888) 688-0230](sms:+18886880230), and this app. By texting a request to RidgeCast, you agree to these terms and to our [privacy policy](https://ridgecast.app/privacy).
 
