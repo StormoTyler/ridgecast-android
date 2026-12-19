@@ -65,6 +65,26 @@ tasks.withType<Test>().configureEach {
     val about = rootProject.layout.projectDirectory.dir("shared/about")
     inputs.dir(about).withPropertyName("sharedAbout").withPathSensitivity(PathSensitivity.RELATIVE)
     systemProperty("ridgecast.about", about.asFile.absolutePath)
+
+    val licenses = layout.projectDirectory.file("src/main/assets/licenses.md")
+    inputs.file(licenses).withPropertyName("licenses").withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("ridgecast.licenses", licenses.asFile.absolutePath)
+
+    // the groups of the libraries in the release build, so a test can check that licenses.md lists them
+    val libraryGroups = configurations.named("releaseRuntimeClasspath")
+        .flatMap { it.incoming.resolutionResult.rootComponent }
+        .map { root ->
+            // every component that the release build depends on, directly or not
+            val components = generateSequence(setOf(root)) { found ->
+                val next = found + found.flatMap { component ->
+                    component.dependencies.filterIsInstance<ResolvedDependencyResult>().map { it.selected }
+                }
+                next.takeIf { it.size > found.size }
+            }.last()
+            components.mapNotNull { (it.id as? ModuleComponentIdentifier)?.group }.sorted().distinct().joinToString(",")
+        }
+    inputs.property("releaseLibraryGroups", libraryGroups)
+    jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-Dridgecast.libraryGroups=${libraryGroups.get()}") })
 }
 
 dependencies {

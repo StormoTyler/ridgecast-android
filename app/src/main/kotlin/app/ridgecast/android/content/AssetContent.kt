@@ -12,11 +12,18 @@ enum class Policy(val fileName: String, val url: String, @StringRes val title: I
 
 fun readPolicy(context: Context, policy: Policy): String = readAsset(context, policy.fileName)
 
-/** The About page from shared/about, with the app's version at the end. */
-fun readAbout(context: Context): String {
+/**
+ * The About page from shared/about, followed by a link to the licenses at [licensesAddress] and the
+ * app's version.
+ */
+fun readAbout(context: Context, licensesAddress: String): String {
     val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
-    return readAsset(context, "about.md") + "\n" + context.getString(R.string.version, version)
+    val licenses = "[${context.getString(R.string.licenses)}]($licensesAddress)"
+    return readAsset(context, "about.md") + "\n" + licenses + "\n" + context.getString(R.string.version, version)
 }
+
+/** The licenses of the libraries in this app. Only the Android app has this page. */
+fun readLicenses(context: Context): String = readAsset(context, "licenses.md")
 
 private fun readAsset(context: Context, fileName: String): String =
     context.assets.open(fileName).bufferedReader().use { it.readText() }
